@@ -1,15 +1,41 @@
 # Rainbow Splash
 
-Rainbow Splash is a playful color-painting game by Dupatane. Its web app lives in
-`www/`; Capacitor packages the same game as an Android app. The GitHub Pages
-workflow also publishes `www/`.
+Rainbow Splash is a playful color-painting game by Dupatane. The same game is
+packaged for the browser and as an Android app.
 
-## Android
+## Web game vs. Android app
 
-The Android package ID is `com.dkalki.dupatane.rainbowsplash`. Treat it as
-permanent once the app is published.
+| | Web game | Android app |
+| --- | --- | --- |
+| Where it runs | In a web browser | Installed from Google Play |
+| Source | Static files in `www/` | Capacitor Android project in `android/` |
+| How it works | HTML, CSS, and JavaScript | Packages the game locally in a Capacitor WebView; gameplay and voice prompts work offline |
+| How it reaches users | Publish the website with a web host | Upload a signed Android App Bundle (`.aab`) through Play Console |
+| Updates | Publish updated web files | Increment the Android version, build and sign a new bundle, then submit an app update |
 
-Requirements: Node.js 24+, JDK 21, and Android SDK 37.
+The Android package is a native Android shell around the local game files; it
+does not simply open a remote game website. Google Play reviews the complete app
+and its declared audience. Child-directed apps must meet the Families
+requirements, including Google's restriction on apps whose main purpose is just
+to display a website in a WebView. Review the [Families policy](https://support.google.com/googleplay/android-developer/answer/9893335)
+before submitting.
+
+## Android project
+
+- **Play Store name:** Rainbow Splash
+- **Permanent Android application ID:** `com.dkalki.dupatane.rainbowsplash`
+- **Web assets:** `www/`
+- **Privacy policy page in the app:** `www/privacy-policy.html`
+- **Play listing icon:** `assets/play-store-icon.png` (512 x 512)
+- **Play Store branch:** [`play-store-android`](https://github.com/dupatanekrishna/Rainbow_game/tree/play-store-android)
+
+The original browser-game files remain at the repository root on `main`.
+Android packaging changes are isolated on `play-store-android`.
+
+### Build and test locally
+
+Requirements: Node.js 24+, JDK 21, Android SDK 37, and Android Studio for the
+IDE and device/emulator management.
 
 ```sh
 npm ci
@@ -17,11 +43,117 @@ npm run android:sync
 npm run android:debug
 ```
 
-To open the project in Android Studio, run `npm run android:open`. For a Play
-Store release, use Android Studio's **Build > Generate Signed Bundle / APK**
-wizard to create a signed Android App Bundle (`.aab`) with an upload key. Keep
-the upload key and its passwords private and out of Git. The
-`npm run android:bundle:unsigned` command is useful for local builds, but its
-unsigned bundle cannot be uploaded to Google Play.
+The debug APK is written to
+`android/app/build/outputs/apk/debug/app-debug.apk`. It is for local testing,
+not Play Store release.
 
-Increase `versionCode` in `android/app/build.gradle` for each Play Store update.
+To open the project in Android Studio:
+
+```sh
+npm run android:open
+```
+
+`npm run android:bundle:unsigned` creates a local **unsigned** release bundle at
+`android/app/build/outputs/bundle/release/app-release.aab`. That file cannot be
+uploaded to Google Play. Use Android Studio's signed-bundle wizard below for a
+Play release.
+
+## Google Play publishing checklist
+
+### 1. Set up a Play Console developer account
+
+Sign in to [Google Play Console](https://play.google.com/console/) or create a
+developer account. Account creation requires identity verification and a
+registration fee; the fee amount and payment options shown by Google can depend
+on your region. Registration is not a guarantee that an app will be approved.
+
+### 2. Verify the app and policy details
+
+Before submitting, confirm that:
+
+- The package ID is `com.dkalki.dupatane.rainbowsplash`. Do not change it after
+  publishing.
+- The target ages are accurate. The intended groups currently selected for
+  this project are ages 5 and under, 6–8, and 9–12.
+- The app has no ads, account sign-in, analytics, or data collection, as
+  currently implemented. Recheck this if code or dependencies change, and make
+  Play Console declarations match actual app behavior.
+- The bundled voice prompts are prerecorded and play locally; the app does not
+  record microphone audio.
+- The app and every SDK comply with Google's [Families policy](https://support.google.com/googleplay/android-developer/answer/9893335)
+  and all applicable child-privacy laws.
+
+Google requires a privacy policy that is publicly accessible over HTTPS and
+linked from the app and the Play listing. The app already links to
+`www/privacy-policy.html`, but the current external address
+`https://dkalki.com/privacy-policy.html` is not live (it returns 404). Host the
+policy on a public website you control, verify the final URL in a private
+browser window, and use that URL in Play Console. Review the policy text to make
+sure it remains accurate.
+
+### 3. Create and sign the Android App Bundle
+
+1. Install Android Studio and open this repository's `android/` directory.
+2. Let Gradle sync and run the app on a device or emulator. Check gameplay,
+   touch dragging, audio, offline behavior, and the privacy-policy link.
+3. In Android Studio, choose **Build > Generate Signed Bundle / APK**.
+4. Choose **Android App Bundle** and **Next**.
+5. Select **Create new** to create an upload key, or select an existing upload
+   key if you already have one.
+6. Store the keystore and its passwords in a secure backup location. Never
+   commit or send them to anyone. Losing the upload key can block updates.
+7. Choose the `release` build variant and finish the wizard.
+8. Keep the signed `.aab` produced by the wizard. Do **not** upload the
+   unsigned bundle generated by `npm run android:bundle:unsigned`, or the debug
+   APK.
+
+Google Play App Signing manages the app-signing key used to distribute the
+application; the key created for upload is used to authenticate uploads. See
+the [Android app-signing guide](https://developer.android.com/studio/publish/app-signing).
+
+### 4. Create the Play listing
+
+In Play Console, choose **Create app**, enter the app name **Rainbow Splash**,
+select **Game**, set the default language, and choose whether it will be free or
+paid. Complete the store listing, including:
+
+- Short and full descriptions.
+- The 512 x 512 app icon at `assets/play-store-icon.png`.
+- Phone screenshots showing the real game. Add a feature graphic and other
+  screenshots when Play Console requests them.
+- A working public privacy-policy URL.
+- Accurate contact and support information.
+
+### 5. Complete app-content declarations
+
+Complete the target-audience and content form, content-rating questionnaire,
+Data safety form, ads declaration, and any other declarations Play Console
+shows. Because the selected audiences include children, follow the
+[Google Play Families policy](https://support.google.com/googleplay/android-developer/answer/9893335).
+For details on privacy and Data safety submissions, see Google's
+[app-review preparation guide](https://support.google.com/googleplay/android-developer/answer/9859455)
+and [Data safety guide](https://support.google.com/googleplay/android-developer/answer/10787469).
+
+### 6. Upload to a test track, then request production
+
+1. Create an **Internal testing** release in Play Console and upload the signed
+   `.aab`.
+2. Add testers, share the opt-in link, and test the Play-installed build.
+3. Fix issues and increment `versionCode` in `android/app/build.gradle` for
+   each new release.
+4. Complete any closed-testing requirement shown in your account.
+5. Create a **Production** release, upload the signed `.aab`, review the
+   changes, and send the release for Google's review.
+
+For new personal developer accounts created after November 13, 2023, Google
+currently requires a closed test with at least 12 opted-in testers for 14
+continuous days before applying for production access. Check the current
+[testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465)
+in Play Console; requirements may depend on account type and creation date.
+
+## Updating the web game
+
+The browser game is a static site: publish the contents of `www/` with a
+configured web host. The Android package and Play Store release are separate.
+Changing web files alone does not update the Play Store app; sync, rebuild, sign,
+and submit a new Android bundle.
