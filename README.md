@@ -122,8 +122,13 @@ select prerecorded audio clips for playback.
   after they load, gameplay and audio work locally in the browser.
 - The GitHub Pages workflow is configured in
   [`.github/workflows/pages.yml`](.github/workflows/pages.yml). GitHub Pages
-  must be enabled and the deployment workflow must succeed before the site has
-  a published URL.
+  must be enabled with **GitHub Actions** as the build source before the
+  deployment workflow can publish the site.
+- The planned web address is
+  [https://rainbow-game.dupatane.dkalki.com](https://rainbow-game.dupatane.dkalki.com).
+  In GoDaddy DNS, add a CNAME record with name `rainbow-game.dupatane` and
+  target `dupatanekrishna.github.io`. Do not change the root `dkalki.com`
+  record.
 
 ### Android app (`play-store-android`)
 
