@@ -520,11 +520,15 @@
     .spelling-feedback[data-state="incorrect"] { color: #b94445; }
     .spelling-feedback[data-state="correct"] { color: #21814e; }
 
+    .spelling-clue {
+      display: flex;
+      justify-content: center;
+      margin: 0 0 14px;
+    }
+
     .spelling-reveal {
-      display: grid;
-      grid-template-columns: 86px 1fr;
-      align-items: center;
-      gap: 12px;
+      display: flex;
+      justify-content: center;
       margin-top: 12px;
       padding: 12px;
       border-radius: 16px;
@@ -536,22 +540,24 @@
 
     .spelling-picture {
       display: grid;
-      width: 86px;
+      width: 104px;
       aspect-ratio: 1;
       place-items: center;
-      border-radius: 17px;
+      border-radius: 20px;
       background: linear-gradient(145deg, #fff1bd, #ffe2ed);
-      font-size: 58px;
+      font-size: 68px;
       line-height: 1;
     }
 
     .spelling-answer-label {
-      margin: 0 0 2px;
+      margin: 0 0 4px;
       color: #368457;
       font-size: 11px;
       font-weight: 800;
       letter-spacing: .4px;
     }
+
+    .spelling-reveal > div { text-align: center; }
 
     #spelling-answer {
       margin: 0;
@@ -628,17 +634,20 @@
         <div>
           <p class="spelling-eyebrow">LISTEN · SPELL · SEE</p>
           <h2 id="spelling-title">Listen &amp; Spell</h2>
-          <p class="spelling-intro">Listen to the word. Type it. Check your spelling!</p>
+          <p class="spelling-intro">Look at the picture, listen, and spell the word!</p>
         </div>
         <button class="spelling-back" id="back-to-painting" type="button" aria-label="Close spelling game">✕ Close</button>
       </header>
       <article class="spelling-card">
         <div class="spelling-progress-row">
-          <span id="spelling-count">Word 1 of 8</span>
+          <span id="spelling-count">Word 1 of 1,000</span>
           <span><span aria-hidden="true">⭐</span> <span id="spelling-score">0</span> solved</span>
         </div>
-        <div id="spelling-progress-track" role="progressbar" aria-label="Spelling game progress" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0">
+        <div id="spelling-progress-track" role="progressbar" aria-label="Spelling game progress" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0">
           <div id="spelling-progress-fill"></div>
+        </div>
+        <div class="spelling-clue">
+          <div class="spelling-picture" id="spelling-picture" role="img"></div>
         </div>
         <button class="spelling-button" id="hear-spelling" type="button" aria-label="Hear the word">
           <span aria-hidden="true">🔊</span> Hear word
@@ -652,7 +661,6 @@
         </form>
         <p class="spelling-feedback" id="spelling-feedback" role="status" aria-live="polite"></p>
         <div class="spelling-reveal" id="spelling-reveal" hidden>
-          <div class="spelling-picture" id="spelling-picture" role="img"></div>
           <div>
             <p class="spelling-answer-label">You spelled it!</p>
             <h3 id="spelling-answer"></h3>
@@ -663,6 +671,7 @@
     </section>
   </main>
   <script src="./game-voice-data.js"></script>
+  <script src="./spelling-words.js"></script>
   <script>
     (() => {
       "use strict";
@@ -676,16 +685,10 @@
         { name: "Indigo", hex: "#5546c8" },
         { name: "Violet", hex: "#9b51d0" }
       ];
-      const spellingWords = [
-        { word: "sleep", picture: "😴", pictureLabel: "A sleeping face" },
-        { word: "cat", picture: "🐱", pictureLabel: "A cat" },
-        { word: "dog", picture: "🐶", pictureLabel: "A dog" },
-        { word: "sun", picture: "☀️", pictureLabel: "The sun" },
-        { word: "book", picture: "📖", pictureLabel: "An open book" },
-        { word: "apple", picture: "🍎", pictureLabel: "A red apple" },
-        { word: "fish", picture: "🐟", pictureLabel: "A fish" },
-        { word: "star", picture: "⭐", pictureLabel: "A star" }
-      ];
+      const spellingWords = window.spellingWords;
+      if (!Array.isArray(spellingWords) || spellingWords.length !== 1000) {
+        throw new Error("The spelling word bank is missing or incomplete.");
+      }
       const canvas = document.querySelector("#game");
       const ctx = canvas.getContext("2d");
       const message = document.querySelector("#message");
@@ -966,7 +969,7 @@
       }
 
       function updateSpellingProgress() {
-        spellingCount.textContent = `Word ${spellingIndex + 1} of ${spellingWords.length}`;
+        spellingCount.textContent = `Word ${spellingIndex + 1} of ${spellingWords.length.toLocaleString("en-GB")}`;
         spellingScore.textContent = String(spellingScoreValue);
         spellingProgress.setAttribute("aria-valuemax", String(spellingWords.length));
         spellingProgress.setAttribute("aria-valuenow", String(spellingScoreValue));
@@ -981,6 +984,9 @@
         nextSpellingWordButton.hidden = true;
         spellingFeedback.textContent = "";
         delete spellingFeedback.dataset.state;
+        const currentWord = spellingWords[spellingIndex];
+        spellingPicture.textContent = currentWord.picture;
+        spellingPicture.setAttribute("aria-label", currentWord.pictureLabel);
         updateSpellingProgress();
       }
 
@@ -993,9 +999,9 @@
 
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(spellingWords[spellingIndex].word);
-        utterance.lang = "en-IN";
-        utterance.rate = 0.78;
-        utterance.pitch = 1.08;
+        utterance.lang = "en-GB";
+        utterance.rate = 0.62;
+        utterance.pitch = 1;
         utterance.onerror = (event) => {
           if (event.error === "canceled" || event.error === "interrupted") return;
           spellingFeedback.textContent = "I couldn't play the word. Tap Hear word and try again.";
@@ -1027,10 +1033,8 @@
         spellingScoreValue += 1;
         spellingInput.disabled = true;
         spellingForm.hidden = true;
-        spellingFeedback.textContent = "Great spelling! Here is the picture.";
+        spellingFeedback.textContent = "Great spelling! You got it!";
         spellingFeedback.dataset.state = "correct";
-        spellingPicture.textContent = currentWord.picture;
-        spellingPicture.setAttribute("aria-label", currentWord.pictureLabel);
         spellingAnswer.textContent = currentWord.word;
         spellingReveal.hidden = false;
         nextSpellingWordButton.textContent = spellingIndex === spellingWords.length - 1

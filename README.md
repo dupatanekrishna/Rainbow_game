@@ -40,6 +40,7 @@ flowchart LR
         spelling["Spelling game: hear and type one word"]
         speech["Browser speech reads the word aloud"]
         picture["Matching picture after correct spelling"]
+        spellingData["spelling-words.js<br/>1,000 local word/picture pairs"]
         voiceMap["game-voice-data.js<br/>embedded prompt clips"]
         audio["HTML audio player"]
         logo["dupatane-logo.png<br/>watermark"]
@@ -50,6 +51,7 @@ flowchart LR
         controller --> status --> voiceMap --> audio
         gameUI --> spelling --> speech
         spelling --> picture
+        spelling --> spellingData
         logo --> gameUI
     end
 
@@ -122,10 +124,14 @@ select prerecorded audio clips for playback.
 - A static site: the browser loads `index.html`, which contains the layout,
   styles, painting game, spelling game, and pointer-based ball dragging.
 - The JavaScript draws the painting and rainbow directly into the HTML canvas.
-- The spelling game reads one child-friendly word aloud at a time. After a
-  correct answer, it reveals the spelling and a matching picture. Open it from
-  the bottom-right button. Spoken audio uses the browser's speech support;
-  pictures and word data are built in, with no external dictionary service.
+- The spelling game shows a picture clue, then reads one child-friendly word
+  aloud using a slower British English setting. After a correct answer, it
+  reveals the spelling. Open it from the bottom-right button. Speech uses the
+  browser's speech support, and the 1,000 local word-and-emoji pairs are in
+  `spelling-words.js`, grouped by length from three-letter words onward. No
+  external dictionary service is needed. See
+  [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for data attributions and
+  licenses.
 - `game-voice-data.js` contains the prerecorded status prompts; `index.html`
   plays them locally after the first interaction. `dupatane-logo.png` is the
   watermark.
