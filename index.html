@@ -662,7 +662,7 @@
         <p class="spelling-feedback" id="spelling-feedback" role="status" aria-live="polite"></p>
         <div class="spelling-reveal" id="spelling-reveal" hidden>
           <div>
-            <p class="spelling-answer-label">You spelled it!</p>
+            <p class="spelling-answer-label" id="spelling-answer-label">You spelled it!</p>
             <h3 id="spelling-answer"></h3>
           </div>
         </div>
@@ -706,8 +706,10 @@
       const spellingProgressFill = document.querySelector("#spelling-progress-fill");
       const spellingForm = document.querySelector("#spelling-form");
       const spellingInput = document.querySelector("#spelling-input");
+      const spellingCheckButton = spellingForm.querySelector('button[type="submit"]');
       const spellingFeedback = document.querySelector("#spelling-feedback");
       const spellingReveal = document.querySelector("#spelling-reveal");
+      const spellingAnswerLabel = document.querySelector("#spelling-answer-label");
       const spellingPicture = document.querySelector("#spelling-picture");
       const spellingAnswer = document.querySelector("#spelling-answer");
       const nextSpellingWordButton = document.querySelector("#next-spelling-word");
@@ -747,6 +749,7 @@
       let voiceUnlocked = false;
       let spellingIndex = 0;
       let spellingScoreValue = 0;
+      let spellingAttempts = 0;
       const pendingMessages = [];
       const archDrawDuration = 1050;
       const archDrawStagger = 320;
@@ -979,6 +982,9 @@
       function showSpellingWord() {
         spellingInput.value = "";
         spellingInput.disabled = false;
+        spellingCheckButton.hidden = false;
+        spellingCheckButton.disabled = false;
+        spellingAttempts = 0;
         spellingForm.hidden = false;
         spellingReveal.hidden = true;
         nextSpellingWordButton.hidden = true;
@@ -1012,6 +1018,16 @@
         window.speechSynthesis.speak(utterance);
       }
 
+      function revealSpellingAnswer(currentWord, label) {
+        spellingAnswerLabel.textContent = label;
+        spellingAnswer.textContent = currentWord.word;
+        spellingReveal.hidden = false;
+        nextSpellingWordButton.textContent = spellingIndex === spellingWords.length - 1
+          ? "Play again ↻"
+          : "Next word →";
+        nextSpellingWordButton.hidden = false;
+      }
+
       function checkSpelling(event) {
         event.preventDefault();
         const answer = spellingInput.value.trim().toLowerCase();
@@ -1024,7 +1040,18 @@
 
         const currentWord = spellingWords[spellingIndex];
         if (answer !== currentWord.word) {
-          spellingFeedback.textContent = "Not quite. Listen again and try once more!";
+          spellingAttempts += 1;
+          if (spellingAttempts >= 2) {
+            spellingInput.value = currentWord.word;
+            spellingInput.disabled = true;
+            spellingCheckButton.hidden = true;
+            spellingFeedback.textContent = "I filled in the spelling for you. Try the next word!";
+            delete spellingFeedback.dataset.state;
+            revealSpellingAnswer(currentWord, "The correct spelling is:");
+            return;
+          }
+
+          spellingFeedback.textContent = "Not quite. One more try—listen again!";
           spellingFeedback.dataset.state = "incorrect";
           spellingInput.select();
           return;
@@ -1032,15 +1059,11 @@
 
         spellingScoreValue += 1;
         spellingInput.disabled = true;
+        spellingCheckButton.disabled = true;
         spellingForm.hidden = true;
         spellingFeedback.textContent = "Great spelling! You got it!";
         spellingFeedback.dataset.state = "correct";
-        spellingAnswer.textContent = currentWord.word;
-        spellingReveal.hidden = false;
-        nextSpellingWordButton.textContent = spellingIndex === spellingWords.length - 1
-          ? "Play again ↻"
-          : "Next word →";
-        nextSpellingWordButton.hidden = false;
+        revealSpellingAnswer(currentWord, "You spelled it!");
         updateSpellingProgress();
       }
 
