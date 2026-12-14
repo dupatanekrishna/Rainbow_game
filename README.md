@@ -121,9 +121,9 @@ select prerecorded audio clips for playback.
 - There is no game server or account system. A web host serves the static files;
   after they load, gameplay and audio work locally in the browser.
 - The GitHub Pages workflow is configured in
-  [`.github/workflows/pages.yml`](.github/workflows/pages.yml). GitHub Pages
-  must be enabled with **GitHub Actions** as the build source before the
-  deployment workflow can publish the site.
+  [`.github/workflows/pages.yml`](.github/workflows/pages.yml); it enables
+  Pages and deploys from **GitHub Actions**. If repository policy blocks
+  automatic setup, enable GitHub Actions under **Settings → Pages**.
 - The planned web address is
   [https://rainbow-game.dupatane.dkalki.com](https://rainbow-game.dupatane.dkalki.com).
   In GoDaddy DNS, add a CNAME record with name `rainbow-game.dupatane` and
