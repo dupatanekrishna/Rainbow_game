@@ -685,10 +685,11 @@
         { name: "Indigo", hex: "#5546c8" },
         { name: "Violet", hex: "#9b51d0" }
       ];
-      const spellingWords = window.spellingWords;
-      if (!Array.isArray(spellingWords) || spellingWords.length !== 1000) {
+      const spellingWordBank = window.spellingWords;
+      if (!Array.isArray(spellingWordBank) || spellingWordBank.length !== 1000) {
         throw new Error("The spelling word bank is missing or incomplete.");
       }
+      let spellingWords = shuffleSpellingWords(spellingWordBank);
       const canvas = document.querySelector("#game");
       const ctx = canvas.getContext("2d");
       const message = document.querySelector("#message");
@@ -971,6 +972,15 @@
         playPendingMessage();
       }
 
+      function shuffleSpellingWords(words) {
+        const shuffled = [...words];
+        for (let index = shuffled.length - 1; index > 0; index -= 1) {
+          const randomIndex = Math.floor(Math.random() * (index + 1));
+          [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+        }
+        return shuffled;
+      }
+
       function updateSpellingProgress() {
         spellingCount.textContent = `Word ${spellingIndex + 1} of ${spellingWords.length.toLocaleString("en-GB")}`;
         spellingScore.textContent = String(spellingScoreValue);
@@ -1085,6 +1095,7 @@
       spellingForm.addEventListener("submit", checkSpelling);
       nextSpellingWordButton.addEventListener("click", () => {
         if (spellingIndex === spellingWords.length - 1) {
+          spellingWords = shuffleSpellingWords(spellingWordBank);
           spellingIndex = 0;
           spellingScoreValue = 0;
         } else {

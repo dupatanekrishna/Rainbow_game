@@ -129,8 +129,9 @@ select prerecorded audio clips for playback.
   reveals the spelling. After two incorrect guesses, it fills in the answer
   and lets the child continue. Open it from the bottom-right button. Speech
   uses the browser's speech support, and the 1,000 local word-and-emoji pairs
-  are in `spelling-words.js`, grouped by length from three-letter words onward.
-  No external dictionary service is needed. See
+  are in `spelling-words.js`. The game shuffles them into a mixed-length order
+  each round, without repeating a word before the round ends. No external
+  dictionary service is needed. See
   [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for data attributions and
   licenses.
 - `game-voice-data.js` contains the prerecorded status prompts; `index.html`
