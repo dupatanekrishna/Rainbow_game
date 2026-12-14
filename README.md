@@ -7,7 +7,7 @@ the separate [`play-store-android` branch](https://github.com/dupatanekrishna/Ra
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
     player([Player])
 
     subgraph web["Web delivery"]
