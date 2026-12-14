@@ -37,8 +37,9 @@ flowchart LR
         animation["Animation loop"]
         renderer["Canvas renderer"]
         status["HUD status text"]
-        spelling["Spelling challenges: clues + typed answers"]
-        dictionary["Word meanings + matching picture reveal"]
+        spelling["Spelling game: hear and type one word"]
+        speech["Browser speech reads the word aloud"]
+        picture["Matching picture after correct spelling"]
         voiceMap["game-voice-data.js<br/>embedded prompt clips"]
         audio["HTML audio player"]
         logo["dupatane-logo.png<br/>watermark"]
@@ -47,7 +48,8 @@ flowchart LR
         controller --> animation --> renderer
         renderer --> gameUI
         controller --> status --> voiceMap --> audio
-        gameUI --> spelling --> dictionary
+        gameUI --> spelling --> speech
+        spelling --> picture
         logo --> gameUI
     end
 
@@ -65,8 +67,8 @@ flowchart LR
     browser --> game["🌈 Rainbow Splash"]
     android --> game
     game --> painting["🎨 Paints a rainbow"]
-    game --> spelling["✏️ Spells a word from a clue"]
-    spelling --> picture["🖼️ Reveals its picture and meaning"]
+    game --> spelling["🔊 Hears and spells one word"]
+    spelling --> picture["🖼️ Reveals its picture"]
     game --> voice["🔊 Speaks game prompts"]
 ```
 
@@ -120,9 +122,10 @@ select prerecorded audio clips for playback.
 - A static site: the browser loads `index.html`, which contains the layout,
   styles, painting game, spelling game, and pointer-based ball dragging.
 - The JavaScript draws the painting and rainbow directly into the HTML canvas.
-- The spelling game uses child-friendly clues for eight words; after a correct
-  answer it reveals a matching picture and an original, simple definition.
-  Everything is included locally, with no external image or dictionary service.
+- The spelling game reads one child-friendly word aloud at a time. After a
+  correct answer, it reveals the spelling and a matching picture. Open it from
+  the bottom-right button. Spoken audio uses the browser's speech support;
+  pictures and word data are built in, with no external dictionary service.
 - `game-voice-data.js` contains the prerecorded status prompts; `index.html`
   plays them locally after the first interaction. `dupatane-logo.png` is the
   watermark.
