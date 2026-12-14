@@ -65,6 +65,44 @@ flowchart LR
     game --> voice["🔊 Speaks game prompts"]
 ```
 
+### Web vs. Android: technical delivery
+
+```mermaid
+flowchart LR
+    subgraph web["🌐 Web game · main"]
+        direction TB
+        source["📁 Root game files"]
+        repo["🐙 GitHub repository"]
+        pages["⚙️ Pages workflow<br/>(when enabled)"]
+        host["☁️ HTTPS static host"]
+        browser["🧭 Player's browser"]
+        source --> repo --> pages --> host --> browser
+    end
+
+    subgraph android["📱 Android app · play-store-android"]
+        direction TB
+        assets["📁 www/ game-file copies"]
+        sync["🔌 Capacitor sync"]
+        project["🛠️ Native Android project"]
+        signed["🔐 Signed release AAB"]
+        store["🏪 Google Play"]
+        device["📲 Installed app"]
+        webview["🪟 Capacitor Activity + local WebView"]
+        assets --> sync --> project --> signed --> store --> device --> webview
+    end
+
+    browser --> runtime
+    webview --> runtime
+    runtime["🎮 Same core game code<br/>HTML · CSS · JavaScript"]
+    runtime --> canvas["🎨 Canvas painting"]
+    runtime --> audio["🔊 Local voice prompts"]
+```
+
+The web path needs a hosting service to deliver files to a browser. The Android
+path builds those files into an app bundle, which Google Play distributes; the
+installed app loads its bundled files locally. Both paths then run the same
+game code for drawing and voice playback.
+
 Both delivery paths run the same game logic. The browser receives static files
 from a web host. The Android build packages local copies of those files into
 the app; after installation, its WebView loads them from the device instead of
