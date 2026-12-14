@@ -7,7 +7,7 @@ the separate [`play-store-android` branch](https://github.com/dupatanekrishna/Ra
 ## Architecture
 
 ```mermaid
-flowchart TB
+flowchart LR
     player([Player])
 
     subgraph web["Web delivery"]
@@ -50,6 +50,19 @@ flowchart TB
 
     player --> gameUI
     audio --> player
+```
+
+### High-level player journey
+
+```mermaid
+flowchart LR
+    player["🧑‍🎨 Player"] --> channel{"📲 Choose how to play"}
+    channel --> browser["🌐 Web browser"]
+    channel --> android["📱 Android app"]
+    browser --> game["🌈 Rainbow Splash"]
+    android --> game
+    game --> painting["🎨 Paints a rainbow"]
+    game --> voice["🔊 Speaks game prompts"]
 ```
 
 Both delivery paths run the same game logic. The browser receives static files
