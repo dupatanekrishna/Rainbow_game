@@ -31,12 +31,14 @@ flowchart LR
     activity --> gameUI
 
     subgraph game["Shared game runtime · HTML, CSS, JavaScript"]
-        gameUI["Game UI: easel, color balls, canvas, HUD"]
+        gameUI["Game UI: painting easel, spelling game, HUD"]
         input["Pointer input: drag, drop, reset"]
         controller["Game controller: validate drops, update color state"]
         animation["Animation loop"]
         renderer["Canvas renderer"]
         status["HUD status text"]
+        spelling["Spelling challenges: clues + typed answers"]
+        dictionary["Word meanings + matching picture reveal"]
         voiceMap["game-voice-data.js<br/>embedded prompt clips"]
         audio["HTML audio player"]
         logo["dupatane-logo.png<br/>watermark"]
@@ -45,6 +47,7 @@ flowchart LR
         controller --> animation --> renderer
         renderer --> gameUI
         controller --> status --> voiceMap --> audio
+        gameUI --> spelling --> dictionary
         logo --> gameUI
     end
 
@@ -62,6 +65,8 @@ flowchart LR
     browser --> game["🌈 Rainbow Splash"]
     android --> game
     game --> painting["🎨 Paints a rainbow"]
+    game --> spelling["✏️ Spells a word from a clue"]
+    spelling --> picture["🖼️ Reveals its picture and meaning"]
     game --> voice["🔊 Speaks game prompts"]
 ```
 
@@ -113,8 +118,11 @@ select prerecorded audio clips for playback.
 ### Web game (`main`)
 
 - A static site: the browser loads `index.html`, which contains the layout,
-  styles, game logic, canvas drawing, and pointer-based ball dragging.
+  styles, painting game, spelling game, and pointer-based ball dragging.
 - The JavaScript draws the painting and rainbow directly into the HTML canvas.
+- The spelling game uses child-friendly clues for eight words; after a correct
+  answer it reveals a matching picture and an original, simple definition.
+  Everything is included locally, with no external image or dictionary service.
 - `game-voice-data.js` contains the prerecorded status prompts; `index.html`
   plays them locally after the first interaction. `dupatane-logo.png` is the
   watermark.
