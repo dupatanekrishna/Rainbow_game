@@ -328,11 +328,280 @@
     #reset:hover { background: #fffdf7; }
     #reset:focus-visible { outline: 3px solid #6b63db; outline-offset: 3px; }
 
+    #open-spelling {
+      position: absolute;
+      z-index: 4;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 999px;
+      color: #fff;
+      background: #685bd5;
+      box-shadow: 0 3px 8px rgba(48, 39, 114, .22);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    #open-spelling:hover { background: #5749c2; }
+    #open-spelling:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+    .spelling-panel {
+      position: fixed;
+      z-index: 8;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      display: flex;
+      width: min(440px, calc(100vw - 32px));
+      max-height: calc(100vh - 32px);
+      max-height: calc(100dvh - 32px);
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      padding: 18px;
+      border: 2px solid rgba(105, 88, 176, .16);
+      border-radius: 24px;
+      background: linear-gradient(145deg, #fff8e9, #fff0f4 56%, #eef8ff);
+      box-shadow: 0 14px 40px rgba(37, 28, 62, .28);
+    }
+
+    .spelling-panel[hidden] { display: none; }
+
+    .spelling-header {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .spelling-header > div { min-width: 0; }
+
+    .spelling-eyebrow {
+      margin: 0 0 4px;
+      color: #6554c9;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    #spelling-title {
+      margin: 0;
+      color: #302956;
+      font-size: clamp(22px, 5vw, 30px);
+      line-height: 1.1;
+    }
+
+    .spelling-intro {
+      max-width: 230px;
+      margin: 6px 0 0;
+      color: #655d76;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .spelling-back,
+    .spelling-button {
+      min-height: 44px;
+      padding: 9px 13px;
+      border: 0;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform .15s, background-color .15s;
+    }
+
+    .spelling-back {
+      flex: 0 0 auto;
+      color: #443a70;
+      background: #fff;
+      box-shadow: 0 3px 10px rgba(54, 43, 102, .1);
+      font-size: 12px;
+    }
+
+    .spelling-button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      color: #fff;
+      background: #685bd5;
+    }
+
+    .spelling-back:hover,
+    .spelling-button:hover { transform: translateY(-2px); }
+    .spelling-button:hover { background: #5749c2; }
+    .spelling-back:focus-visible,
+    .spelling-button:focus-visible { outline: 3px solid #ffbd4a; outline-offset: 3px; }
+
+    .spelling-card {
+      width: 100%;
+      padding: 0;
+    }
+
+    .spelling-progress-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #655d76;
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    #spelling-progress-track {
+      height: 10px;
+      margin: 8px 0 16px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #eeeaf8;
+    }
+
+    #spelling-progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #ffae5d, #f16db0, #7564e6);
+      transition: width .3s ease;
+    }
+
+    #hear-spelling {
+      width: 100%;
+      min-height: 52px;
+      margin: 0 0 14px;
+      font-size: 17px;
+    }
+
+    #spelling-form label {
+      display: block;
+      margin-bottom: 6px;
+      color: #41395d;
+      font-size: 16px;
+      font-weight: 750;
+    }
+
+    .spelling-input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    #spelling-input {
+      width: 100%;
+      min-width: 0;
+      min-height: 52px;
+      padding: 10px 14px;
+      border: 2px solid #d8d1ec;
+      border-radius: 14px;
+      color: #302956;
+      background: #fff;
+      font: inherit;
+      font-size: 19px;
+    }
+
+    #spelling-form .spelling-button { min-width: 84px; min-height: 52px; }
+    #spelling-input:focus {
+      border-color: #7564e6;
+      outline: 3px solid rgba(117, 100, 230, .16);
+    }
+
+    #spelling-input:disabled { background: #f7f5fb; }
+
+    .spelling-feedback {
+      min-height: 20px;
+      margin: 10px 0 0;
+      color: #655d76;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .spelling-feedback[data-state="incorrect"] { color: #b94445; }
+    .spelling-feedback[data-state="correct"] { color: #21814e; }
+
+    .spelling-clue {
+      display: flex;
+      justify-content: center;
+      margin: 0 0 14px;
+    }
+
+    .spelling-reveal {
+      display: flex;
+      justify-content: center;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      background: #f0fbf4;
+      animation: spelling-pop .35s ease-out both;
+    }
+
+    .spelling-reveal[hidden] { display: none; }
+
+    .spelling-picture {
+      display: grid;
+      width: 104px;
+      aspect-ratio: 1;
+      place-items: center;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #fff1bd, #ffe2ed);
+      font-size: 68px;
+      line-height: 1;
+    }
+
+    .spelling-answer-label {
+      margin: 0 0 4px;
+      color: #368457;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .4px;
+    }
+
+    .spelling-reveal > div { text-align: center; }
+
+    #spelling-answer {
+      margin: 0;
+      color: #302956;
+      font-size: clamp(22px, 5vw, 28px);
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
+
+    #next-spelling-word {
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    #spelling-form[hidden],
+    #next-spelling-word[hidden] { display: none; }
+
+    @keyframes spelling-pop {
+      from { opacity: 0; transform: translateY(8px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     @media (max-width: 520px) {
+      .spelling-panel {
+        right: max(10px, env(safe-area-inset-right));
+        bottom: max(10px, env(safe-area-inset-bottom));
+        width: min(440px, calc(100vw - 20px));
+        max-height: calc(100vh - 20px);
+        max-height: calc(100dvh - 20px);
+        gap: 10px;
+        padding: 14px;
+      }
+
       .hud { top: max(22px, env(safe-area-inset-top)); }
       #reset { top: auto; right: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(50%); }
       .backdrop-frame { display: none; }
       .color-bowl { bottom: max(9%, calc(env(safe-area-inset-bottom) + 8px)); }
+
+      .spelling-intro { max-width: 170px; font-size: 13px; }
+    }
+
+    @media (max-width: 360px) {
+      .spelling-input-row { flex-direction: column; }
+      #spelling-form .spelling-button { width: 100%; }
     }
   </style>
 </head>
@@ -359,8 +628,50 @@
     </div>
     <audio id="status-voice" preload="auto" hidden></audio>
     <button id="reset" type="button">Start over</button>
+    <button id="open-spelling" type="button">✏️ Spelling game</button>
+    <section class="spelling-panel" id="spelling-panel" aria-labelledby="spelling-title" hidden>
+      <header class="spelling-header">
+        <div>
+          <p class="spelling-eyebrow">LISTEN · SPELL · SEE</p>
+          <h2 id="spelling-title">Listen &amp; Spell</h2>
+          <p class="spelling-intro">Look at the picture, listen, and spell the word!</p>
+        </div>
+        <button class="spelling-back" id="back-to-painting" type="button" aria-label="Close spelling game">✕ Close</button>
+      </header>
+      <article class="spelling-card">
+        <div class="spelling-progress-row">
+          <span id="spelling-count">Word 1 of 1,000</span>
+          <span><span aria-hidden="true">⭐</span> <span id="spelling-score">0</span> solved</span>
+        </div>
+        <div id="spelling-progress-track" role="progressbar" aria-label="Spelling game progress" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0">
+          <div id="spelling-progress-fill"></div>
+        </div>
+        <div class="spelling-clue">
+          <div class="spelling-picture" id="spelling-picture" role="img"></div>
+        </div>
+        <button class="spelling-button" id="hear-spelling" type="button" aria-label="Hear the word">
+          <span aria-hidden="true">🔊</span> Hear word
+        </button>
+        <form id="spelling-form" novalidate>
+          <label for="spelling-input">Type the word you hear</label>
+          <div class="spelling-input-row">
+            <input id="spelling-input" type="text" maxlength="14" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="spelling-feedback" placeholder="Type the word here">
+            <button class="spelling-button" type="submit">Check</button>
+          </div>
+        </form>
+        <p class="spelling-feedback" id="spelling-feedback" role="status" aria-live="polite"></p>
+        <div class="spelling-reveal" id="spelling-reveal" hidden>
+          <div>
+            <p class="spelling-answer-label" id="spelling-answer-label">You spelled it!</p>
+            <h3 id="spelling-answer"></h3>
+          </div>
+        </div>
+        <button class="spelling-button" id="next-spelling-word" type="button" hidden>Next word →</button>
+      </article>
+    </section>
   </main>
   <script src="./game-voice-data.js"></script>
+  <script src="./spelling-words.js"></script>
   <script>
     (() => {
       "use strict";
@@ -374,6 +685,11 @@
         { name: "Indigo", hex: "#5546c8" },
         { name: "Violet", hex: "#9b51d0" }
       ];
+      const spellingWordBank = window.spellingWords;
+      if (!Array.isArray(spellingWordBank) || spellingWordBank.length !== 1000) {
+        throw new Error("The spelling word bank is missing or incomplete.");
+      }
+      let spellingWords = shuffleSpellingWords(spellingWordBank);
       const canvas = document.querySelector("#game");
       const ctx = canvas.getContext("2d");
       const message = document.querySelector("#message");
@@ -381,6 +697,23 @@
       const resetButton = document.querySelector("#reset");
       const ballTray = document.querySelector(".ball-tray");
       const statusVoice = document.querySelector("#status-voice");
+      const openSpellingButton = document.querySelector("#open-spelling");
+      const spellingPanel = document.querySelector("#spelling-panel");
+      const backToPaintingButton = document.querySelector("#back-to-painting");
+      const hearSpellingButton = document.querySelector("#hear-spelling");
+      const spellingCount = document.querySelector("#spelling-count");
+      const spellingScore = document.querySelector("#spelling-score");
+      const spellingProgress = document.querySelector("#spelling-progress-track");
+      const spellingProgressFill = document.querySelector("#spelling-progress-fill");
+      const spellingForm = document.querySelector("#spelling-form");
+      const spellingInput = document.querySelector("#spelling-input");
+      const spellingCheckButton = spellingForm.querySelector('button[type="submit"]');
+      const spellingFeedback = document.querySelector("#spelling-feedback");
+      const spellingReveal = document.querySelector("#spelling-reveal");
+      const spellingAnswerLabel = document.querySelector("#spelling-answer-label");
+      const spellingPicture = document.querySelector("#spelling-picture");
+      const spellingAnswer = document.querySelector("#spelling-answer");
+      const nextSpellingWordButton = document.querySelector("#next-spelling-word");
       statusVoice.addEventListener("ended", playPendingMessage);
       const swatches = colors.map((color) => {
         const dot = document.createElement("span");
@@ -415,6 +748,9 @@
       let lastFrame = 0;
       let animationFrame = 0;
       let voiceUnlocked = false;
+      let spellingIndex = 0;
+      let spellingScoreValue = 0;
+      let spellingAttempts = 0;
       const pendingMessages = [];
       const archDrawDuration = 1050;
       const archDrawStagger = 320;
@@ -635,6 +971,144 @@
         }
         playPendingMessage();
       }
+
+      function shuffleSpellingWords(words) {
+        const shuffled = [...words];
+        for (let index = shuffled.length - 1; index > 0; index -= 1) {
+          const randomIndex = Math.floor(Math.random() * (index + 1));
+          [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+        }
+        return shuffled;
+      }
+
+      function updateSpellingProgress() {
+        spellingCount.textContent = `Word ${spellingIndex + 1} of ${spellingWords.length.toLocaleString("en-GB")}`;
+        spellingScore.textContent = String(spellingScoreValue);
+        spellingProgress.setAttribute("aria-valuemax", String(spellingWords.length));
+        spellingProgress.setAttribute("aria-valuenow", String(spellingScoreValue));
+        spellingProgressFill.style.width = `${spellingScoreValue / spellingWords.length * 100}%`;
+      }
+
+      function showSpellingWord() {
+        spellingInput.value = "";
+        spellingInput.disabled = false;
+        spellingCheckButton.hidden = false;
+        spellingCheckButton.disabled = false;
+        spellingAttempts = 0;
+        spellingForm.hidden = false;
+        spellingReveal.hidden = true;
+        nextSpellingWordButton.hidden = true;
+        spellingFeedback.textContent = "";
+        delete spellingFeedback.dataset.state;
+        const currentWord = spellingWords[spellingIndex];
+        spellingPicture.textContent = currentWord.picture;
+        spellingPicture.setAttribute("aria-label", currentWord.pictureLabel);
+        updateSpellingProgress();
+      }
+
+      function speakSpellingWord() {
+        if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== "function") {
+          spellingFeedback.textContent = "Spoken words are not available in this browser.";
+          spellingFeedback.dataset.state = "incorrect";
+          return;
+        }
+
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(spellingWords[spellingIndex].word);
+        utterance.lang = "en-GB";
+        utterance.rate = 0.62;
+        utterance.pitch = 1;
+        utterance.onerror = (event) => {
+          if (event.error === "canceled" || event.error === "interrupted") return;
+          spellingFeedback.textContent = "I couldn't play the word. Tap Hear word and try again.";
+          spellingFeedback.dataset.state = "incorrect";
+        };
+        spellingFeedback.textContent = "";
+        delete spellingFeedback.dataset.state;
+        window.speechSynthesis.speak(utterance);
+      }
+
+      function revealSpellingAnswer(currentWord, label) {
+        spellingAnswerLabel.textContent = label;
+        spellingAnswer.textContent = currentWord.word;
+        spellingReveal.hidden = false;
+        nextSpellingWordButton.textContent = spellingIndex === spellingWords.length - 1
+          ? "Play again ↻"
+          : "Next word →";
+        nextSpellingWordButton.hidden = false;
+      }
+
+      function checkSpelling(event) {
+        event.preventDefault();
+        const answer = spellingInput.value.trim().toLowerCase();
+        if (!answer) {
+          spellingFeedback.textContent = "Type the word you heard.";
+          spellingFeedback.dataset.state = "incorrect";
+          spellingInput.focus();
+          return;
+        }
+
+        const currentWord = spellingWords[spellingIndex];
+        if (answer !== currentWord.word) {
+          spellingAttempts += 1;
+          if (spellingAttempts >= 2) {
+            spellingInput.value = currentWord.word;
+            spellingInput.disabled = true;
+            spellingCheckButton.hidden = true;
+            spellingFeedback.textContent = "I filled in the spelling for you. Try the next word!";
+            delete spellingFeedback.dataset.state;
+            revealSpellingAnswer(currentWord, "The correct spelling is:");
+            return;
+          }
+
+          spellingFeedback.textContent = "Not quite. One more try—listen again!";
+          spellingFeedback.dataset.state = "incorrect";
+          spellingInput.select();
+          return;
+        }
+
+        spellingScoreValue += 1;
+        spellingInput.disabled = true;
+        spellingCheckButton.disabled = true;
+        spellingForm.hidden = true;
+        spellingFeedback.textContent = "Great spelling! You got it!";
+        spellingFeedback.dataset.state = "correct";
+        revealSpellingAnswer(currentWord, "You spelled it!");
+        updateSpellingProgress();
+      }
+
+      function openSpellingGame() {
+        spellingPanel.hidden = false;
+        spellingInput.focus();
+        speakSpellingWord();
+      }
+
+      function closeSpellingGame() {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        spellingPanel.hidden = true;
+        openSpellingButton.focus();
+      }
+
+      openSpellingButton.addEventListener("click", openSpellingGame);
+      backToPaintingButton.addEventListener("click", closeSpellingGame);
+      hearSpellingButton.addEventListener("click", speakSpellingWord);
+      spellingForm.addEventListener("submit", checkSpelling);
+      nextSpellingWordButton.addEventListener("click", () => {
+        if (spellingIndex === spellingWords.length - 1) {
+          spellingWords = shuffleSpellingWords(spellingWordBank);
+          spellingIndex = 0;
+          spellingScoreValue = 0;
+        } else {
+          spellingIndex += 1;
+        }
+        showSpellingWord();
+        spellingInput.focus();
+        speakSpellingWord();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !spellingPanel.hidden) closeSpellingGame();
+      });
+      showSpellingWord();
 
       function startThrow(color) {
         if (activeArch || !color) return;

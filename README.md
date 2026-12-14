@@ -31,12 +31,16 @@ flowchart LR
     activity --> gameUI
 
     subgraph game["Shared game runtime · HTML, CSS, JavaScript"]
-        gameUI["Game UI: easel, color balls, canvas, HUD"]
+        gameUI["Game UI: painting easel, spelling game, HUD"]
         input["Pointer input: drag, drop, reset"]
         controller["Game controller: validate drops, update color state"]
         animation["Animation loop"]
         renderer["Canvas renderer"]
         status["HUD status text"]
+        spelling["Spelling game: hear and type one word"]
+        speech["Browser speech reads the word aloud"]
+        picture["Matching picture after correct spelling"]
+        spellingData["spelling-words.js<br/>1,000 local word/picture pairs"]
         voiceMap["game-voice-data.js<br/>embedded prompt clips"]
         audio["HTML audio player"]
         logo["dupatane-logo.png<br/>watermark"]
@@ -45,6 +49,9 @@ flowchart LR
         controller --> animation --> renderer
         renderer --> gameUI
         controller --> status --> voiceMap --> audio
+        gameUI --> spelling --> speech
+        spelling --> picture
+        spelling --> spellingData
         logo --> gameUI
     end
 
@@ -62,6 +69,8 @@ flowchart LR
     browser --> game["🌈 Rainbow Splash"]
     android --> game
     game --> painting["🎨 Paints a rainbow"]
+    game --> spelling["🔊 Hears and spells one word"]
+    spelling --> picture["🖼️ Reveals its picture"]
     game --> voice["🔊 Speaks game prompts"]
 ```
 
@@ -113,8 +122,18 @@ select prerecorded audio clips for playback.
 ### Web game (`main`)
 
 - A static site: the browser loads `index.html`, which contains the layout,
-  styles, game logic, canvas drawing, and pointer-based ball dragging.
+  styles, painting game, spelling game, and pointer-based ball dragging.
 - The JavaScript draws the painting and rainbow directly into the HTML canvas.
+- The spelling game shows a picture clue, then reads one child-friendly word
+  aloud using a slower British English setting. After a correct answer, it
+  reveals the spelling. After two incorrect guesses, it fills in the answer
+  and lets the child continue. Open it from the bottom-right button. Speech
+  uses the browser's speech support, and the 1,000 local word-and-emoji pairs
+  are in `spelling-words.js`. The game shuffles them into a mixed-length order
+  each round, without repeating a word before the round ends. No external
+  dictionary service is needed. See
+  [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for data attributions and
+  licenses.
 - `game-voice-data.js` contains the prerecorded status prompts; `index.html`
   plays them locally after the first interaction. `dupatane-logo.png` is the
   watermark.
