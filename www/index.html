@@ -298,6 +298,23 @@
       margin-top: 16px;
     }
 
+    .privacy-link {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 253, 248, .72);
+      color: #56483a;
+      font-size: 11px;
+      text-decoration: none;
+      pointer-events: auto;
+    }
+
+    .privacy-link:focus-visible {
+      outline: 2px solid #5546c8;
+      outline-offset: 2px;
+    }
+
     .swatch {
       width: 13px;
       height: 13px;
@@ -352,6 +369,7 @@
       <h1>Rainbow Splash</h1>
       <p id="message">Pick a color ball and throw it onto the canvas!</p>
       <div class="progress" id="progress" aria-label="Rainbow color progress"></div>
+      <a class="privacy-link" href="./privacy-policy.html">Privacy policy</a>
     </section>
     <div class="color-bowl" id="color-bowl" role="group" aria-label="Bowl of color balls">
       <div class="bowl-body" aria-hidden="true"></div>
