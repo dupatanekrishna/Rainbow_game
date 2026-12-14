@@ -6,18 +6,58 @@ the separate [`play-store-android` branch](https://github.com/dupatanekrishna/Ra
 
 ## Architecture
 
-```text
-Web browser
-  index.html + CSS + JavaScript
-      ├── paints the canvas and handles touch/mouse input
-      ├── loads game-voice-data.js for prerecorded voice prompts
-      └── loads dupatane-logo.png for the watermark
+```mermaid
+flowchart LR
+    player([Player])
 
-Android app (play-store-android branch)
-  Capacitor Android shell
-      └── local WebView loads packaged HTML/CSS/JavaScript and assets
-            └── Android Gradle build packages the app as APK or AAB
+    subgraph web["Web delivery"]
+        webHost["Web host serves root files"]
+        browser["Web browser"]
+        webHost -->|"index.html, JS, logo"| browser
+    end
+
+    subgraph android["Android delivery · play-store-android"]
+        webAssets["www/ game files"]
+        capacitor["Capacitor Android project"]
+        gradle["Gradle release build"]
+        bundle["Signed Android App Bundle"]
+        play["Google Play"]
+        device["Installed Android app"]
+        webAssets --> capacitor --> gradle --> bundle --> play --> device
+    end
+
+    browser --> gameUI
+    device --> activity["Capacitor Activity + local WebView"]
+    activity --> gameUI
+
+    subgraph game["Shared game runtime · HTML, CSS, JavaScript"]
+        gameUI["Game UI: easel, color balls, canvas, HUD"]
+        input["Pointer input: drag, drop, reset"]
+        controller["Game controller: validate drops, update color state"]
+        animation["Animation loop"]
+        renderer["Canvas renderer"]
+        status["HUD status text"]
+        voiceMap["game-voice-data.js<br/>embedded prompt clips"]
+        audio["HTML audio player"]
+        logo["dupatane-logo.png<br/>watermark"]
+
+        gameUI --> input --> controller
+        controller --> animation --> renderer
+        renderer --> gameUI
+        controller --> status --> voiceMap --> audio
+        logo --> gameUI
+    end
+
+    player --> gameUI
+    audio --> player
 ```
+
+Both delivery paths run the same game logic. The browser receives static files
+from a web host. The Android build packages local copies of those files into
+the app; after installation, its WebView loads them from the device instead of
+requesting the game from a remote website. In both versions, player input
+updates the controller, which updates the canvas animation and HUD; HUD messages
+select prerecorded audio clips for playback.
 
 ### Web game (`main`)
 
