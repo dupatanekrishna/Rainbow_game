@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Rainbow Splash</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: ui-rounded, "Avenir Next", Avenir, system-ui, sans-serif;
+      color: #242424;
+      background: #aaa08f;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #aaa08f;
+    }
+
+    .studio-app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      isolation: isolate;
+      overflow: hidden;
+    }
+
+    .studio-scene {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 17% 20%, rgba(255, 255, 255, .6), transparent 33%),
+        linear-gradient(180deg, #c8c3b9 0%, #b5ac9f 73%, #968572 100%);
+    }
+
+    .studio-scene::before {
+      position: absolute;
+      inset: 0 0 25%;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 18%, rgba(86, 74, 61, .035) 18.1% 18.25%, transparent 18.35% 36%),
+        linear-gradient(105deg, rgba(255, 250, 229, .18), transparent 48%);
+      content: "";
+    }
+
+    .studio-window {
+      position: absolute;
+      z-index: 1;
+      top: -3%;
+      left: 3%;
+      width: clamp(90px, 14vw, 190px);
+      height: 67%;
+      border: 10px solid rgba(244, 239, 226, .82);
+      background:
+        linear-gradient(90deg, transparent 47%, rgba(247, 241, 225, .88) 48% 51%, transparent 52%),
+        linear-gradient(0deg, transparent 46%, rgba(247, 241, 225, .88) 47% 50%, transparent 51%),
+        linear-gradient(135deg, #dce5df, #94aaa2 53%, #eadab7);
+      box-shadow: 0 0 28px rgba(255, 241, 207, .35), inset 0 0 20px rgba(255, 255, 255, .4);
+      filter: blur(1px);
+      opacity: .76;
+    }
+
+    .backdrop-frame {
+      position: absolute;
+      z-index: 1;
+      top: 5%;
+      right: 4%;
+      width: clamp(100px, 15vw, 185px);
+      height: clamp(130px, 29vh, 245px);
+      border: 9px solid #70553d;
+      background:
+        radial-gradient(ellipse at 68% 28%, #e0bb70 0 8%, transparent 9%),
+        radial-gradient(ellipse at 38% 60%, #63756a 0 18%, transparent 19%),
+        linear-gradient(145deg, #9b8063, #455d5c 48%, #c3a875);
+      box-shadow: 0 8px 18px rgba(49, 39, 29, .22);
+      filter: blur(1.5px);
+      opacity: .8;
+      transform: rotate(2deg);
+    }
+
+    .worktable {
+      position: absolute;
+      z-index: 1;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 25%;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 95px, rgba(82, 59, 39, .09) 96px 99px),
+        linear-gradient(180deg, #765a40 0 8px, #c4a887 10px, #ad8b68 100%);
+      box-shadow: 0 -7px 20px rgba(58, 46, 34, .18);
+    }
+
+    .watermark {
+      position: absolute;
+      z-index: 5;
+      top: max(16px, env(safe-area-inset-top));
+      left: max(16px, env(safe-area-inset-left));
+      width: clamp(76px, 10vw, 132px);
+      height: auto;
+      opacity: .58;
+      pointer-events: none;
+    }
+
+    .color-bowl {
+      position: absolute;
+      z-index: 4;
+      bottom: max(3%, env(safe-area-inset-bottom));
+      left: 50%;
+      width: min(390px, 90vw);
+      height: clamp(106px, 17vh, 148px);
+      transform: translateX(-50%);
+      touch-action: none;
+    }
+
+    .bowl-body {
+      position: absolute;
+      right: 3%;
+      bottom: 0;
+      left: 3%;
+      height: 68%;
+      border: 3px solid rgba(112, 82, 54, .58);
+      border-top: 0;
+      border-radius: 0 0 48% 48% / 0 0 78% 78%;
+      background: linear-gradient(110deg, #d6aa75, #f1d3a5 38% 65%, #b98557);
+      box-shadow: inset 0 -8px 12px rgba(110, 67, 35, .15), 0 7px 10px rgba(48, 34, 22, .2);
+      pointer-events: none;
+    }
+
+    .bowl-body::before {
+      position: absolute;
+      top: -8px;
+      right: -3px;
+      left: -3px;
+      height: 18px;
+      border: 3px solid rgba(112, 82, 54, .62);
+      border-radius: 50%;
+      background: linear-gradient(180deg, #f2d5a9, #c99a68);
+      content: "";
+    }
+
+    .ball-tray {
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      right: 7%;
+      left: 7%;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+      gap: 4px;
+      height: 70%;
+      padding: 0 4px 4px;
+    }
+
+    .paint-ball {
+      position: relative;
+      width: clamp(34px, 9vw, 48px);
+      aspect-ratio: 1;
+      flex: 0 1 48px;
+      padding: 0;
+      border: 2px solid rgba(255, 255, 255, .76);
+      border-radius: 50%;
+      box-shadow: inset -5px -7px 9px rgba(20, 20, 20, .22), 0 3px 6px rgba(35, 25, 16, .28);
+      cursor: grab;
+      touch-action: none;
+      transition: opacity .2s, transform .2s;
+    }
+
+    .paint-ball::after {
+      position: absolute;
+      top: 17%;
+      left: 22%;
+      width: 24%;
+      height: 16%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .72);
+      content: "";
+    }
+
+    .paint-ball:hover { transform: translateY(-4px); }
+    .paint-ball:active { cursor: grabbing; }
+    .paint-ball:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .paint-ball.is-dragging {
+      position: fixed;
+      z-index: 10;
+      margin: 0;
+      transform: scale(1.16);
+      pointer-events: none;
+    }
+    .paint-ball.is-used { display: none; }
+    .easel {
+      position: absolute;
+      z-index: 3;
+      top: 52%;
+      left: 50%;
+      width: min(500px, 68vw, calc(100vw - 32px), calc((100vh - 220px) * 1.2));
+      aspect-ratio: 1.2;
+      transform: translate(-50%, -50%);
+      isolation: isolate;
+    }
+
+    .easel-legs {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .easel-legs::before,
+    .easel-legs::after {
+      position: absolute;
+      top: 83%;
+      width: clamp(9px, 1.2vw, 15px);
+      height: clamp(100px, 19vh, 180px);
+      border-radius: 3px;
+      background: linear-gradient(90deg, #765438, #c2935c 45%, #795638);
+      box-shadow: 2px 3px 5px rgba(48, 34, 22, .2);
+      content: "";
+    }
+
+    .easel-legs::before {
+      left: 13%;
+      transform: rotate(7deg);
+      transform-origin: top center;
+    }
+
+    .easel-legs::after {
+      right: 13%;
+      transform: rotate(-7deg);
+      transform-origin: top center;
+    }
+
+    #game {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 3px;
+      background: #fffdf8;
+      box-shadow: 0 0 0 5px #ead5b4, 0 0 0 7px rgba(91, 67, 43, .76), 0 14px 28px rgba(50, 38, 27, .28);
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .easel::after {
+      position: absolute;
+      z-index: 2;
+      right: -5%;
+      bottom: -9px;
+      left: -5%;
+      height: 13px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #d8b27f, #8b6038);
+      box-shadow: 0 3px 5px rgba(50, 34, 20, .3);
+      content: "";
+    }
+
+    .hud {
+      position: absolute;
+      z-index: 4;
+      top: max(24px, env(safe-area-inset-top));
+      left: 50%;
+      width: min(440px, calc(100% - 36px));
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 5vw, 38px);
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+    }
+
+    #message {
+      min-height: 1.5em;
+      margin: 10px 0 0;
+      color: #56483a;
+      font-size: clamp(13px, 2.8vw, 16px);
+    }
+
+    .progress {
+      display: flex;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 16px;
+    }
+
+    .swatch {
+      width: 13px;
+      height: 13px;
+      border: 2px solid rgba(30, 30, 30, .12);
+      border-radius: 50%;
+      opacity: .3;
+      transition: opacity .25s, transform .25s;
+    }
+
+    .swatch.done { opacity: 1; }
+    .swatch.current { opacity: 1; transform: scale(1.35); }
+
+    #reset {
+      position: absolute;
+      z-index: 4;
+      top: max(22px, env(safe-area-inset-top));
+      right: max(20px, env(safe-area-inset-right));
+      padding: 9px 13px;
+      border: 1px solid rgba(30, 30, 30, .15);
+      border-radius: 999px;
+      color: #443629;
+      background: rgba(255, 253, 247, .88);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    #reset:hover { background: #fffdf7; }
+    #reset:focus-visible { outline: 3px solid #6b63db; outline-offset: 3px; }
+
+    @media (max-width: 520px) {
+      .hud { top: max(22px, env(safe-area-inset-top)); }
+      #reset { top: auto; right: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(50%); }
+      .backdrop-frame { display: none; }
+      .color-bowl { bottom: max(9%, calc(env(safe-area-inset-bottom) + 8px)); }
+    }
+  </style>
+</head>
+<body>
+  <main class="studio-app" aria-label="Rainbow Splash game">
+    <div class="studio-scene" aria-hidden="true">
+      <div class="studio-window"></div>
+      <div class="backdrop-frame"></div>
+      <div class="worktable"></div>
+    </div>
+    <img class="watermark" src="./dupatane-logo.png" alt="" aria-hidden="true">
+    <div class="easel">
+      <div class="easel-legs" aria-hidden="true"></div>
+      <canvas id="game" aria-label="Drag a color ball from the bowl and release it on the canvas to paint a rainbow arch"></canvas>
+    </div>
+    <section class="hud" aria-live="polite">
+      <h1>Rainbow Splash</h1>
+      <p id="message">Pick a color ball and throw it onto the canvas!</p>
+      <div class="progress" id="progress" aria-label="Rainbow color progress"></div>
+    </section>
+    <div class="color-bowl" id="color-bowl" role="group" aria-label="Bowl of color balls">
+      <div class="bowl-body" aria-hidden="true"></div>
+      <div class="ball-tray"></div>
+    </div>
+    <audio id="status-voice" preload="auto" hidden></audio>
+    <button id="reset" type="button">Start over</button>
+  </main>
+  <script src="./game-voice-data.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const colors = [
+        { name: "Red", hex: "#f04438" },
+        { name: "Orange", hex: "#ff922e" },
+        { name: "Yellow", hex: "#f5c928" },
+        { name: "Green", hex: "#35b66a" },
+        { name: "Blue", hex: "#3687e8" },
+        { name: "Indigo", hex: "#5546c8" },
+        { name: "Violet", hex: "#9b51d0" }
+      ];
+      const canvas = document.querySelector("#game");
+      const ctx = canvas.getContext("2d");
+      const message = document.querySelector("#message");
+      const progress = document.querySelector("#progress");
+      const resetButton = document.querySelector("#reset");
+      const ballTray = document.querySelector(".ball-tray");
+      const statusVoice = document.querySelector("#status-voice");
+      statusVoice.addEventListener("ended", playPendingMessage);
+      const swatches = colors.map((color) => {
+        const dot = document.createElement("span");
+        dot.className = "swatch";
+        dot.style.backgroundColor = color.hex;
+        dot.setAttribute("aria-label", color.name);
+        progress.append(dot);
+        return dot;
+      });
+      const balls = new Map();
+      colors.forEach((color) => {
+        const ball = document.createElement("button");
+        ball.className = "paint-ball";
+        ball.type = "button";
+        ball.style.backgroundColor = color.hex;
+        ball.setAttribute("aria-label", `Pick up the ${color.name.toLowerCase()} ball`);
+        ball.dataset.color = color.name;
+        ballTray.append(ball);
+        balls.set(color.name, ball);
+      });
+
+      let width = 0;
+      let height = 0;
+      let pixelRatio = 1;
+      let boardCanvas = document.createElement("canvas");
+      let completed = [];
+      let paintedColors = new Set();
+      let activeArch = null;
+      let currentColor = null;
+      let draggingBall = null;
+      let finalFade = 0;
+      let lastFrame = 0;
+      let animationFrame = 0;
+      let voiceUnlocked = false;
+      const pendingMessages = [];
+      const archDrawDuration = 1050;
+      const archDrawStagger = 320;
+
+      const baseY = () => height * 0.84;
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+        pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+        ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        drawBoardSurface();
+        draw();
+      }
+
+      function drawBoardSurface() {
+        boardCanvas.width = Math.round(width * pixelRatio);
+        boardCanvas.height = Math.round(height * pixelRatio);
+        const boardCtx = boardCanvas.getContext("2d");
+        boardCtx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+        const canvasSurface = boardCtx.createLinearGradient(0, 0, width, height);
+        canvasSurface.addColorStop(0, "#fffefa");
+        canvasSurface.addColorStop(1, "#faf6ed");
+        boardCtx.fillStyle = canvasSurface;
+        boardCtx.fillRect(0, 0, width, height);
+
+        const light = boardCtx.createRadialGradient(
+          width * 0.28, height * 0.18, 0, width * 0.28, height * 0.18, width * 0.9
+        );
+        light.addColorStop(0, "rgba(255,255,255,.65)");
+        light.addColorStop(1, "rgba(255,255,255,0)");
+        boardCtx.fillStyle = light;
+        boardCtx.fillRect(0, 0, width, height);
+
+        let seed = 7241;
+        const flecks = Math.round(width * height / 5000);
+        for (let i = 0; i < flecks; i++) {
+          seed = (seed * 16807) % 2147483647;
+          const x = (seed / 2147483647) * width;
+          seed = (seed * 16807) % 2147483647;
+          const y = (seed / 2147483647) * height;
+          seed = (seed * 16807) % 2147483647;
+          const radius = 0.35 + (seed / 2147483647) * 1.1;
+          boardCtx.beginPath();
+          boardCtx.arc(x, y, radius, 0, Math.PI * 2);
+          boardCtx.fillStyle = i % 2 ? "rgba(126,104,72,.035)" : "rgba(255,255,255,.2)";
+          boardCtx.fill();
+        }
+      }
+
+      function blendHex(from, to, amount) {
+        const channels = [1, 3, 5].map((start) => {
+          const first = parseInt(from.slice(start, start + 2), 16);
+          const second = parseInt(to.slice(start, start + 2), 16);
+          return Math.round(first + (second - first) * amount).toString(16).padStart(2, "0");
+        });
+        return `#${channels.join("")}`;
+      }
+
+      function drawArch(arch, progressAmount) {
+        const cx = width / 2;
+        const baseline = baseY();
+        const radiusX = arch.radiusX;
+        const radiusY = arch.radiusY;
+        if (progressAmount <= 0) return;
+        const steps = Math.max(1, Math.ceil(80 * progressAmount));
+
+        ctx.beginPath();
+        for (let side = -1; side <= 1; side += 2) {
+          ctx.moveTo(cx, baseline - radiusY);
+          for (let i = 1; i <= steps; i++) {
+            const angle = (Math.PI / 2) * progressAmount * (i / steps);
+            const x = cx + side * radiusX * Math.sin(angle);
+            const y = baseline - radiusY * Math.cos(angle);
+            ctx.lineTo(x, y);
+          }
+          ctx.moveTo(cx, baseline - radiusY);
+        }
+        const strokeColor = arch.rainbowColor
+          ? blendHex(arch.color, arch.rainbowColor, finalFade)
+          : arch.color;
+        const lineWidth = arch.lineWidth + (paintedColors.size === colors.length
+          ? finalFade * (arch.ringSpacing - arch.lineWidth + 1)
+          : 0);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.save();
+        ctx.translate(0, 4);
+        ctx.strokeStyle = "rgba(35, 25, 50, .15)";
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(0, -2);
+        ctx.strokeStyle = "rgba(255, 255, 255, .36)";
+        ctx.lineWidth = Math.max(1.5, lineWidth * 0.1);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawPrintHeads(arch, progress) {
+        const angle = (Math.PI / 2) * progress;
+        const y = baseY() - arch.radiusY * Math.cos(angle);
+        const radius = Math.max(5, Math.min(12, arch.lineWidth * 0.24));
+        ctx.save();
+        ctx.fillStyle = arch.color;
+        ctx.shadowColor = `${arch.color}88`;
+        ctx.shadowBlur = 10;
+        for (const side of [-1, 1]) {
+          const x = width / 2 + side * arch.radiusX * Math.sin(angle);
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(x - radius * 0.28, y - radius * 0.28, radius * 0.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255,.72)";
+          ctx.fill();
+          ctx.fillStyle = arch.color;
+        }
+        ctx.restore();
+      }
+
+      function draw() {
+        if (!width || !height) return;
+        ctx.clearRect(0, 0, width, height);
+        ctx.drawImage(boardCanvas, 0, 0, width, height);
+
+        const visibleSplash = completed[completed.length - 1];
+        if (!activeArch && visibleSplash) {
+          visibleSplash.arches.forEach((arch) => drawArch(arch, 1));
+        }
+        if (activeArch) {
+          const elapsed = activeArch.progress * activeArch.duration;
+          activeArch.arches.forEach((arch, index) => {
+            const archProgress = Math.max(
+              0,
+              Math.min(1, (elapsed - index * activeArch.stagger) / activeArch.archDuration)
+            );
+            drawArch(arch, archProgress);
+            if (archProgress > 0 && archProgress < 1) drawPrintHeads(arch, archProgress);
+          });
+        }
+
+        if (paintedColors.size < colors.length) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(width / 2, height * 0.06);
+          ctx.lineTo(width / 2, height * 0.94);
+          ctx.strokeStyle = "rgba(130, 116, 95, .4)";
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([2, 6]);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+      }
+
+      function updateHud() {
+        swatches.forEach((swatch, index) => {
+          swatch.classList.toggle("done", paintedColors.has(colors[index].name));
+          swatch.classList.toggle("current", currentColor?.name === colors[index].name);
+        });
+
+        let nextMessage;
+        if (paintedColors.size === colors.length) {
+          nextMessage = finalFade < 1
+            ? "All colors are in! The arches are turning into solid rainbow stripes…"
+            : "Rainbow complete! Tap Start over to play again.";
+        } else if (activeArch) {
+          nextMessage = `Painting ${currentColor.name} onto the board…`;
+        } else {
+          nextMessage = "Pick a color ball and throw it onto the canvas!";
+        }
+
+        if (message.textContent !== nextMessage) {
+          message.textContent = nextMessage;
+          announceMessage(nextMessage);
+        }
+      }
+
+      function announceMessage(text) {
+        if (!voiceUnlocked) return;
+        if (!window.gameVoiceData?.[text]) {
+          console.error(`No generated voice audio for game message: ${text}`);
+          return;
+        }
+        if (pendingMessages[pendingMessages.length - 1] !== text) pendingMessages.push(text);
+        playPendingMessage();
+      }
+
+      function playPendingMessage() {
+        if (!voiceUnlocked || !pendingMessages.length || !statusVoice.paused) return;
+        const text = pendingMessages.shift();
+        statusVoice.src = window.gameVoiceData[text];
+        statusVoice.currentTime = 0;
+        const playback = statusVoice.play();
+        if (playback) {
+          playback.catch((error) => {
+            console.error("The generated voice prompt could not be played.", error);
+          });
+        }
+      }
+
+      function unlockPromptVoice() {
+        if (voiceUnlocked) return;
+        voiceUnlocked = true;
+        if (window.gameVoiceData?.[message.textContent]) {
+          pendingMessages.push(message.textContent);
+        }
+        playPendingMessage();
+      }
+
+      function startThrow(color) {
+        if (activeArch || !color) return;
+        currentColor = color;
+        const maxRadiusX = width * 0.43;
+        const maxRadiusY = Math.min(height * 0.6, baseY() - height * 0.25, maxRadiusX * 1.1);
+        const ringSpacing = Math.max(maxRadiusX, maxRadiusY) * 0.86 / 6;
+        const lineWidth = ringSpacing * 0.82;
+        const arches = Array.from({ length: 7 }, (_, index) => {
+          const radiusFraction = 0.14 + ((6 - index) / 6) * 0.86;
+          return {
+            color: color.hex,
+            radiusX: maxRadiusX * radiusFraction,
+            radiusY: maxRadiusY * radiusFraction,
+            lineWidth,
+            ringSpacing
+          };
+        });
+        activeArch = {
+          arches,
+          archDuration: archDrawDuration,
+          stagger: archDrawStagger,
+          duration: archDrawDuration + archDrawStagger * (arches.length - 1),
+          progress: 0,
+          startedAt: performance.now()
+        };
+        updateHud();
+        if (!animationFrame) animationFrame = requestAnimationFrame(animate);
+      }
+
+      function animate(now) {
+        const delta = lastFrame ? now - lastFrame : 16;
+        lastFrame = now;
+        if (activeArch) {
+          activeArch.progress = Math.min(1, (now - activeArch.startedAt) / activeArch.duration);
+          if (activeArch.progress === 1) {
+            completed.push(activeArch);
+            activeArch = null;
+            currentColor = null;
+            if (paintedColors.size === colors.length) {
+              finalFade = 0;
+              const rainbowSplash = completed[completed.length - 1];
+              rainbowSplash.arches.forEach((arch, index) => {
+                arch.rainbowColor = colors[index].hex;
+              });
+            }
+            updateHud();
+          }
+        } else if (paintedColors.size === colors.length && finalFade < 1) {
+          finalFade = Math.min(1, finalFade + delta / 1800);
+          if (finalFade === 1) updateHud();
+        }
+
+        draw();
+        if (activeArch || (paintedColors.size === colors.length && finalFade < 1)) {
+          animationFrame = requestAnimationFrame(animate);
+        } else {
+          animationFrame = 0;
+          lastFrame = 0;
+        }
+      }
+
+      function paintWithBall(color, ball) {
+        if (activeArch || paintedColors.has(color.name) || paintedColors.size === colors.length) return;
+        unlockPromptVoice();
+        paintedColors.add(color.name);
+        ball.classList.add("is-used");
+        startThrow(color);
+      }
+
+      function finishBallDrag(event, dropped) {
+        if (!draggingBall || draggingBall.pointerId !== event.pointerId) return;
+        const { ball, color, placeholder } = draggingBall;
+        const canvasRect = canvas.getBoundingClientRect();
+        const landedOnCanvas = dropped
+          && event.clientX >= canvasRect.left && event.clientX <= canvasRect.right
+          && event.clientY >= canvasRect.top && event.clientY <= canvasRect.bottom;
+        if (ball.hasPointerCapture(event.pointerId)) ball.releasePointerCapture(event.pointerId);
+        placeholder.before(ball);
+        placeholder.remove();
+        ball.classList.remove("is-dragging");
+        ball.style.position = "";
+        ball.style.left = "";
+        ball.style.top = "";
+        ball.style.width = "";
+        ball.style.height = "";
+        ball.style.flex = "";
+        draggingBall = null;
+        if (landedOnCanvas) {
+          paintWithBall(color, ball);
+        }
+      }
+
+      function beginBallDrag(event, color, ball) {
+        if (event.button !== 0 || activeArch || paintedColors.has(color.name) || paintedColors.size === colors.length) return;
+        unlockPromptVoice();
+        const rect = ball.getBoundingClientRect();
+        const placeholder = document.createElement("span");
+        placeholder.style.width = `${rect.width}px`;
+        placeholder.style.height = `${rect.height}px`;
+        placeholder.style.flex = `0 0 ${rect.width}px`;
+        ball.before(placeholder);
+        document.body.append(ball);
+        draggingBall = {
+          ball,
+          color,
+          placeholder,
+          pointerId: event.pointerId,
+          offsetX: event.clientX - rect.left,
+          offsetY: event.clientY - rect.top
+        };
+        ball.classList.add("is-dragging");
+        ball.style.left = `${rect.left}px`;
+        ball.style.top = `${rect.top}px`;
+        ball.style.width = `${rect.width}px`;
+        ball.style.height = `${rect.height}px`;
+        ball.style.flex = "0 0 auto";
+        ball.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      }
+
+      balls.forEach((ball, name) => {
+        const color = colors.find((candidate) => candidate.name === name);
+        ball.addEventListener("pointerdown", (event) => beginBallDrag(event, color, ball));
+        ball.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          paintWithBall(color, ball);
+        });
+      });
+
+      window.addEventListener("pointermove", (event) => {
+        if (!draggingBall || draggingBall.pointerId !== event.pointerId) return;
+        draggingBall.ball.style.left = `${event.clientX - draggingBall.offsetX}px`;
+        draggingBall.ball.style.top = `${event.clientY - draggingBall.offsetY}px`;
+      });
+      window.addEventListener("pointerup", (event) => finishBallDrag(event, true));
+      window.addEventListener("pointercancel", (event) => finishBallDrag(event, false));
+      window.addEventListener("lostpointercapture", (event) => finishBallDrag(event, false));
+
+      resetButton.addEventListener("click", () => {
+        completed = [];
+        paintedColors = new Set();
+        activeArch = null;
+        currentColor = null;
+        if (draggingBall) {
+          const { ball, placeholder, pointerId } = draggingBall;
+          if (ball.hasPointerCapture(pointerId)) ball.releasePointerCapture(pointerId);
+          placeholder.before(ball);
+          placeholder.remove();
+          ball.classList.remove("is-dragging");
+          ball.style.position = "";
+          ball.style.left = "";
+          ball.style.top = "";
+          ball.style.width = "";
+          ball.style.height = "";
+          ball.style.flex = "";
+          draggingBall = null;
+        }
+        balls.forEach((ball) => ball.classList.remove("is-used"));
+        finalFade = 0;
+        lastFrame = 0;
+        if (animationFrame) cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+        updateHud();
+        draw();
+      });
+
+      window.addEventListener("resize", resize);
+      updateHud();
+      resize();
+    })();
+  </script>
+</body>
+</html>
