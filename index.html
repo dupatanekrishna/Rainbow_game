@@ -468,6 +468,14 @@
       transition: width .3s ease;
     }
 
+    .spelling-phase {
+      margin: -10px 0 12px;
+      color: #655d76;
+      font-size: 12px;
+      font-weight: 750;
+      text-align: center;
+    }
+
     #hear-spelling {
       width: 100%;
       min-height: 52px;
@@ -646,6 +654,7 @@
         <div id="spelling-progress-track" role="progressbar" aria-label="Spelling game progress" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0">
           <div id="spelling-progress-fill"></div>
         </div>
+        <p class="spelling-phase" id="spelling-phase" aria-live="polite">Your list</p>
         <div class="spelling-clue">
           <div class="spelling-picture" id="spelling-picture" role="img"></div>
         </div>
@@ -689,7 +698,13 @@
       if (!Array.isArray(spellingWordBank) || spellingWordBank.length !== 1000) {
         throw new Error("The spelling word bank is missing or incomplete.");
       }
-      let spellingWords = shuffleSpellingWords(spellingWordBank);
+      const providedSpellingWords = spellingWordBank.filter((entry) => entry.phase === "provided");
+      const supplementalSpellingWords = spellingWordBank.filter((entry) => entry.phase === "supplemental");
+      if (!providedSpellingWords.length || !supplementalSpellingWords.length
+        || providedSpellingWords.length + supplementalSpellingWords.length !== spellingWordBank.length) {
+        throw new Error("The spelling word bank phases are missing or incomplete.");
+      }
+      let spellingWords = createSpellingRound();
       const canvas = document.querySelector("#game");
       const ctx = canvas.getContext("2d");
       const message = document.querySelector("#message");
@@ -703,6 +718,7 @@
       const hearSpellingButton = document.querySelector("#hear-spelling");
       const spellingCount = document.querySelector("#spelling-count");
       const spellingScore = document.querySelector("#spelling-score");
+      const spellingPhase = document.querySelector("#spelling-phase");
       const spellingProgress = document.querySelector("#spelling-progress-track");
       const spellingProgressFill = document.querySelector("#spelling-progress-fill");
       const spellingForm = document.querySelector("#spelling-form");
@@ -981,9 +997,24 @@
         return shuffled;
       }
 
+      function createSpellingRound() {
+        return [
+          ...shuffleSpellingWords(providedSpellingWords),
+          ...shuffleSpellingWords(supplementalSpellingWords)
+        ];
+      }
+
       function updateSpellingProgress() {
         spellingCount.textContent = `Word ${spellingIndex + 1} of ${spellingWords.length.toLocaleString("en-GB")}`;
         spellingScore.textContent = String(spellingScoreValue);
+        const isProvidedWord = spellingIndex < providedSpellingWords.length;
+        const phaseWordIndex = isProvidedWord
+          ? spellingIndex + 1
+          : spellingIndex - providedSpellingWords.length + 1;
+        const phaseWordCount = isProvidedWord
+          ? providedSpellingWords.length
+          : supplementalSpellingWords.length;
+        spellingPhase.textContent = `${isProvidedWord ? "Your list" : "Extra words"} · ${phaseWordIndex} of ${phaseWordCount}`;
         spellingProgress.setAttribute("aria-valuemax", String(spellingWords.length));
         spellingProgress.setAttribute("aria-valuenow", String(spellingScoreValue));
         spellingProgressFill.style.width = `${spellingScoreValue / spellingWords.length * 100}%`;
@@ -1095,7 +1126,7 @@
       spellingForm.addEventListener("submit", checkSpelling);
       nextSpellingWordButton.addEventListener("click", () => {
         if (spellingIndex === spellingWords.length - 1) {
-          spellingWords = shuffleSpellingWords(spellingWordBank);
+          spellingWords = createSpellingRound();
           spellingIndex = 0;
           spellingScoreValue = 0;
         } else {

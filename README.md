@@ -129,8 +129,10 @@ select prerecorded audio clips for playback.
   reveals the spelling. After two incorrect guesses, it fills in the answer
   and lets the child continue. Open it from the bottom-right button. Speech
   uses the browser's speech support, and the 1,000 local word-and-emoji pairs
-  are in `spelling-words.js`. The game shuffles them into a mixed-length order
-  each round, without repeating a word before the round ends. No external
+  are in `spelling-words.js`. It includes all 471 unique words from the
+  requested phonics and topic lists, plus 529 age-appropriate words to reach
+  1,000. Each round first shuffles through all 471 requested words, then moves
+  to the 529 additional words; neither phase repeats words. No external
   dictionary service is needed. See
   [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for data attributions and
   licenses.
