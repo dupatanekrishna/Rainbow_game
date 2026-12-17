@@ -476,46 +476,68 @@
       text-align: center;
     }
 
+    .letter-action-button:focus-visible {
+      outline: 3px solid #ffbd4a;
+      outline-offset: 2px;
+    }
+
+    .spelling-trace {
+      display: grid;
+      gap: 10px;
+    }
+
+    .spelling-trace[hidden] { display: none; }
+
+    .spelling-trace-instruction {
+      margin: 0;
+      color: #41395d;
+      font-size: 15px;
+      font-weight: 750;
+      text-align: center;
+    }
+
+    #spelling-trace-canvas {
+      display: block;
+      width: 100%;
+      height: 142px;
+      border: 2px solid #d8d1ec;
+      border-radius: 16px;
+      background: #fff;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .spelling-trace-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .spelling-trace-clear {
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 999px;
+      color: #443a70;
+      background: #eeeaf8;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .spelling-trace-clear:focus-visible {
+      outline: 3px solid #ffbd4a;
+      outline-offset: 2px;
+    }
+
+    .spelling-trace-actions .spelling-button { flex: 1; }
+
     #hear-spelling {
       width: 100%;
       min-height: 52px;
       margin: 0 0 14px;
       font-size: 17px;
     }
-
-    #spelling-form label {
-      display: block;
-      margin-bottom: 6px;
-      color: #41395d;
-      font-size: 16px;
-      font-weight: 750;
-    }
-
-    .spelling-input-row {
-      display: flex;
-      gap: 10px;
-    }
-
-    #spelling-input {
-      width: 100%;
-      min-width: 0;
-      min-height: 52px;
-      padding: 10px 14px;
-      border: 2px solid #d8d1ec;
-      border-radius: 14px;
-      color: #302956;
-      background: #fff;
-      font: inherit;
-      font-size: 19px;
-    }
-
-    #spelling-form .spelling-button { min-width: 84px; min-height: 52px; }
-    #spelling-input:focus {
-      border-color: #7564e6;
-      outline: 3px solid rgba(117, 100, 230, .16);
-    }
-
-    #spelling-input:disabled { background: #f7f5fb; }
 
     .spelling-feedback {
       min-height: 20px;
@@ -580,7 +602,6 @@
       margin-top: 12px;
     }
 
-    #spelling-form[hidden],
     #next-spelling-word[hidden] { display: none; }
 
     @keyframes spelling-pop {
@@ -607,10 +628,6 @@
       .spelling-intro { max-width: 170px; font-size: 13px; }
     }
 
-    @media (max-width: 360px) {
-      .spelling-input-row { flex-direction: column; }
-      #spelling-form .spelling-button { width: 100%; }
-    }
   </style>
 </head>
 <body>
@@ -649,7 +666,7 @@
       <article class="spelling-card">
         <div class="spelling-progress-row">
           <span id="spelling-count">Word 1 of 1,000</span>
-          <span><span aria-hidden="true">⭐</span> <span id="spelling-score">0</span> solved</span>
+          <span><span aria-hidden="true">⭐</span> <span id="spelling-score">0</span> traced</span>
         </div>
         <div id="spelling-progress-track" role="progressbar" aria-label="Spelling game progress" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0">
           <div id="spelling-progress-fill"></div>
@@ -661,13 +678,14 @@
         <button class="spelling-button" id="hear-spelling" type="button" aria-label="Hear the word">
           <span aria-hidden="true">🔊</span> Hear word
         </button>
-        <form id="spelling-form" novalidate>
-          <label for="spelling-input">Type the word you hear</label>
-          <div class="spelling-input-row">
-            <input id="spelling-input" type="text" maxlength="14" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="spelling-feedback" placeholder="Type the word here">
-            <button class="spelling-button" type="submit">Check</button>
+        <section class="spelling-trace" id="spelling-trace" aria-label="Trace the spelling with your finger">
+          <p class="spelling-trace-instruction">Trace over the letters with your finger</p>
+          <canvas id="spelling-trace-canvas" aria-label="Drawing area with faint letters to trace"></canvas>
+          <div class="spelling-trace-actions">
+            <button class="spelling-trace-clear" id="clear-trace" type="button">Clear</button>
+            <button class="spelling-button" id="done-tracing" type="button" disabled>Done</button>
           </div>
-        </form>
+        </section>
         <p class="spelling-feedback" id="spelling-feedback" role="status" aria-live="polite"></p>
         <div class="spelling-reveal" id="spelling-reveal" hidden>
           <div>
@@ -721,9 +739,11 @@
       const spellingPhase = document.querySelector("#spelling-phase");
       const spellingProgress = document.querySelector("#spelling-progress-track");
       const spellingProgressFill = document.querySelector("#spelling-progress-fill");
-      const spellingForm = document.querySelector("#spelling-form");
-      const spellingInput = document.querySelector("#spelling-input");
-      const spellingCheckButton = spellingForm.querySelector('button[type="submit"]');
+      const spellingTrace = document.querySelector("#spelling-trace");
+      const spellingTraceCanvas = document.querySelector("#spelling-trace-canvas");
+      const spellingTraceContext = spellingTraceCanvas.getContext("2d");
+      const clearTraceButton = document.querySelector("#clear-trace");
+      const doneTracingButton = document.querySelector("#done-tracing");
       const spellingFeedback = document.querySelector("#spelling-feedback");
       const spellingReveal = document.querySelector("#spelling-reveal");
       const spellingAnswerLabel = document.querySelector("#spelling-answer-label");
@@ -766,7 +786,8 @@
       let voiceUnlocked = false;
       let spellingIndex = 0;
       let spellingScoreValue = 0;
-      let spellingAttempts = 0;
+      let isTracing = false;
+      let hasTraceMarks = false;
       const pendingMessages = [];
       const archDrawDuration = 1050;
       const archDrawStagger = 320;
@@ -1021,12 +1042,10 @@
       }
 
       function showSpellingWord() {
-        spellingInput.value = "";
-        spellingInput.disabled = false;
-        spellingCheckButton.hidden = false;
-        spellingCheckButton.disabled = false;
-        spellingAttempts = 0;
-        spellingForm.hidden = false;
+        spellingTrace.hidden = false;
+        hasTraceMarks = false;
+        isTracing = false;
+        doneTracingButton.disabled = true;
         spellingReveal.hidden = true;
         nextSpellingWordButton.hidden = true;
         spellingFeedback.textContent = "";
@@ -1034,6 +1053,57 @@
         const currentWord = spellingWords[spellingIndex];
         spellingPicture.textContent = currentWord.picture;
         spellingPicture.setAttribute("aria-label", currentWord.pictureLabel);
+        drawSpellingGuide();
+        updateSpellingProgress();
+      }
+
+      function drawSpellingGuide() {
+        const bounds = spellingTraceCanvas.getBoundingClientRect();
+        if (!bounds.width) return;
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        spellingTraceCanvas.width = Math.round(bounds.width * pixelRatio);
+        spellingTraceCanvas.height = Math.round(bounds.height * pixelRatio);
+        spellingTraceContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        spellingTraceContext.clearRect(0, 0, bounds.width, bounds.height);
+
+        const word = spellingWords[spellingIndex].word;
+        const fontSize = Math.min(64, bounds.height * 0.6, bounds.width / (word.length * 0.7));
+        spellingTraceContext.font = `700 ${fontSize}px system-ui, sans-serif`;
+        spellingTraceContext.textAlign = "center";
+        spellingTraceContext.textBaseline = "middle";
+        spellingTraceContext.fillStyle = "rgba(104, 91, 213, .13)";
+        spellingTraceContext.fillText(word, bounds.width / 2, bounds.height / 2);
+        spellingTraceContext.strokeStyle = "rgba(104, 91, 213, .38)";
+        spellingTraceContext.lineWidth = 1;
+        spellingTraceContext.setLineDash([3, 5]);
+        spellingTraceContext.strokeText(word, bounds.width / 2, bounds.height / 2);
+        spellingTraceContext.setLineDash([]);
+        spellingTraceContext.lineCap = "round";
+        spellingTraceContext.lineJoin = "round";
+        spellingTraceContext.strokeStyle = "#ee6cae";
+        spellingTraceContext.lineWidth = 9;
+      }
+
+      function clearSpellingTrace() {
+        hasTraceMarks = false;
+        isTracing = false;
+        doneTracingButton.disabled = true;
+        spellingFeedback.textContent = "";
+        delete spellingFeedback.dataset.state;
+        drawSpellingGuide();
+      }
+
+      function completeSpellingTrace() {
+        if (!hasTraceMarks) {
+          spellingFeedback.textContent = "Trace the letters first.";
+          spellingFeedback.dataset.state = "incorrect";
+          return;
+        }
+
+        spellingScoreValue += 1;
+        spellingFeedback.textContent = "Nice tracing! Ready for the next word.";
+        spellingFeedback.dataset.state = "correct";
+        revealSpellingAnswer(spellingWords[spellingIndex], "The word you traced is:");
         updateSpellingProgress();
       }
 
@@ -1063,54 +1133,16 @@
         spellingAnswerLabel.textContent = label;
         spellingAnswer.textContent = currentWord.word;
         spellingReveal.hidden = false;
+        spellingTrace.hidden = true;
         nextSpellingWordButton.textContent = spellingIndex === spellingWords.length - 1
           ? "Play again ↻"
           : "Next word →";
         nextSpellingWordButton.hidden = false;
       }
 
-      function checkSpelling(event) {
-        event.preventDefault();
-        const answer = spellingInput.value.trim().toLowerCase();
-        if (!answer) {
-          spellingFeedback.textContent = "Type the word you heard.";
-          spellingFeedback.dataset.state = "incorrect";
-          spellingInput.focus();
-          return;
-        }
-
-        const currentWord = spellingWords[spellingIndex];
-        if (answer !== currentWord.word) {
-          spellingAttempts += 1;
-          if (spellingAttempts >= 2) {
-            spellingInput.value = currentWord.word;
-            spellingInput.disabled = true;
-            spellingCheckButton.hidden = true;
-            spellingFeedback.textContent = "I filled in the spelling for you. Try the next word!";
-            delete spellingFeedback.dataset.state;
-            revealSpellingAnswer(currentWord, "The correct spelling is:");
-            return;
-          }
-
-          spellingFeedback.textContent = "Not quite. One more try—listen again!";
-          spellingFeedback.dataset.state = "incorrect";
-          spellingInput.select();
-          return;
-        }
-
-        spellingScoreValue += 1;
-        spellingInput.disabled = true;
-        spellingCheckButton.disabled = true;
-        spellingForm.hidden = true;
-        spellingFeedback.textContent = "Great spelling! You got it!";
-        spellingFeedback.dataset.state = "correct";
-        revealSpellingAnswer(currentWord, "You spelled it!");
-        updateSpellingProgress();
-      }
-
       function openSpellingGame() {
         spellingPanel.hidden = false;
-        spellingInput.focus();
+        if (!spellingTrace.hidden) clearSpellingTrace();
         speakSpellingWord();
       }
 
@@ -1123,7 +1155,30 @@
       openSpellingButton.addEventListener("click", openSpellingGame);
       backToPaintingButton.addEventListener("click", closeSpellingGame);
       hearSpellingButton.addEventListener("click", speakSpellingWord);
-      spellingForm.addEventListener("submit", checkSpelling);
+      clearTraceButton.addEventListener("click", clearSpellingTrace);
+      doneTracingButton.addEventListener("click", completeSpellingTrace);
+      spellingTraceCanvas.addEventListener("pointerdown", (event) => {
+        const bounds = spellingTraceCanvas.getBoundingClientRect();
+        isTracing = true;
+        spellingTraceCanvas.setPointerCapture(event.pointerId);
+        spellingTraceContext.beginPath();
+        spellingTraceContext.moveTo(event.clientX - bounds.left, event.clientY - bounds.top);
+        spellingFeedback.textContent = "";
+        delete spellingFeedback.dataset.state;
+      });
+      spellingTraceCanvas.addEventListener("pointermove", (event) => {
+        if (!isTracing) return;
+        const bounds = spellingTraceCanvas.getBoundingClientRect();
+        hasTraceMarks = true;
+        doneTracingButton.disabled = false;
+        spellingTraceContext.lineTo(event.clientX - bounds.left, event.clientY - bounds.top);
+        spellingTraceContext.stroke();
+      });
+      const endSpellingTrace = () => {
+        isTracing = false;
+      };
+      spellingTraceCanvas.addEventListener("pointerup", endSpellingTrace);
+      spellingTraceCanvas.addEventListener("pointercancel", endSpellingTrace);
       nextSpellingWordButton.addEventListener("click", () => {
         if (spellingIndex === spellingWords.length - 1) {
           spellingWords = createSpellingRound();
@@ -1133,8 +1188,13 @@
           spellingIndex += 1;
         }
         showSpellingWord();
-        spellingInput.focus();
         speakSpellingWord();
+      });
+      window.addEventListener("resize", () => {
+        if (!spellingPanel.hidden && !spellingTrace.hidden) {
+          clearSpellingTrace();
+          spellingFeedback.textContent = "Screen changed. Please trace the letters again.";
+        }
       });
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && !spellingPanel.hidden) closeSpellingGame();
