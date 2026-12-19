@@ -38,7 +38,7 @@ flowchart LR
         renderer["Canvas renderer"]
         status["HUD status text"]
         spelling["Spelling game: hear a word and trace its letters"]
-        speech["Browser speech reads the word aloud"]
+        speech["Browser speech names the picked-up color and reads spelling words"]
         picture["Picture clue for the word"]
         tracing["Finger tracing over faint letters"]
         spellingData["spelling-words.js<br/>1,000 local word/picture pairs"]
@@ -49,6 +49,7 @@ flowchart LR
         gameUI --> input --> controller
         controller --> animation --> renderer
         renderer --> gameUI
+        input --> speech
         controller --> status --> voiceMap --> audio
         gameUI --> spelling --> speech
         spelling --> picture
@@ -71,6 +72,7 @@ flowchart LR
     browser --> game["🌈 Rainbow Splash"]
     android --> game
     game --> painting["🎨 Paints a rainbow"]
+    game --> rainbowBall["🌈 Throw the rainbow ball to print the finale"]
     game --> spelling["🔊 Hears and spells one word"]
     game --> picture["🖼️ Picture clue"]
     spelling --> tracing["✍️ Trace the faint letters"]
@@ -127,11 +129,17 @@ select prerecorded audio clips for playback.
 - A static site: the browser loads `index.html`, which contains the layout,
   styles, painting game, spelling game, and pointer-based ball dragging.
 - The JavaScript draws the painting and rainbow directly into the HTML canvas.
+- Picking up a paint ball speaks its color; dropping it on the canvas starts
+  the matching recorded painting prompt with the arch animation. The ball tray
+  includes a rainbow-striped ball from the start. Dropping it on the canvas
+  sweeps in the seven rainbow arches like the color balls, then fills them into
+  solid stripes. The ball itself is not drawn on the canvas.
 - The spelling game shows a picture clue, then reads one child-friendly word
-  aloud using a slower British English setting. Children trace over the faint
-  letter guide with a finger or mouse, then move to the next word. Open it from
-  the bottom-right button. Speech uses the browser's speech support, and the
-  1,000 local word-and-emoji pairs are in `spelling-words.js`. It includes all
+  aloud using a slower British English setting. It opens full-screen with a
+  large tracing area, where children trace over the faint letter guide with a
+  finger or mouse, then move to the next word. Open it from the bottom-right
+  button. Speech uses the browser's speech support, and the 1,000 local
+  word-and-emoji pairs are in `spelling-words.js`. It includes all
   471 unique words from the
   requested phonics and topic lists, plus 529 age-appropriate words to reach
   1,000. Each round first shuffles through all 471 requested words, then moves

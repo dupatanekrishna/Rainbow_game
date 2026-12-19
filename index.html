@@ -153,12 +153,12 @@
       position: absolute;
       z-index: 1;
       top: 0;
-      right: 7%;
-      left: 7%;
+      right: 3%;
+      left: 3%;
       display: flex;
       justify-content: space-around;
       align-items: flex-end;
-      gap: 4px;
+      gap: 0;
       height: 70%;
       padding: 0 4px 4px;
     }
@@ -175,6 +175,18 @@
       cursor: grab;
       touch-action: none;
       transition: opacity .2s, transform .2s;
+    }
+
+    .paint-ball.rainbow-ball {
+      background: conic-gradient(
+        #f04438 0deg 51deg,
+        #ff922e 51deg 102deg,
+        #f5c928 102deg 154deg,
+        #35b66a 154deg 205deg,
+        #3687e8 205deg 257deg,
+        #5546c8 257deg 308deg,
+        #9b51d0 308deg 360deg
+      );
     }
 
     .paint-ball::after {
@@ -351,20 +363,22 @@
     .spelling-panel {
       position: fixed;
       z-index: 8;
-      right: max(16px, env(safe-area-inset-right));
-      bottom: max(16px, env(safe-area-inset-bottom));
+      inset: 0;
       display: flex;
-      width: min(440px, calc(100vw - 32px));
-      max-height: calc(100vh - 32px);
-      max-height: calc(100dvh - 32px);
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
       flex-direction: column;
-      gap: 12px;
-      overflow-y: auto;
-      padding: 18px;
-      border: 2px solid rgba(105, 88, 176, .16);
-      border-radius: 24px;
+      gap: 8px;
+      overflow: hidden;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+      border: 0;
+      border-radius: 0;
       background: linear-gradient(145deg, #fff8e9, #fff0f4 56%, #eef8ff);
-      box-shadow: 0 14px 40px rgba(37, 28, 62, .28);
     }
 
     .spelling-panel[hidden] { display: none; }
@@ -439,7 +453,13 @@
     .spelling-button:focus-visible { outline: 3px solid #ffbd4a; outline-offset: 3px; }
 
     .spelling-card {
+      display: flex;
       width: 100%;
+      min-height: 0;
+      flex: 1;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
       padding: 0;
     }
 
@@ -483,6 +503,9 @@
 
     .spelling-trace {
       display: grid;
+      min-height: 0;
+      flex: 1;
+      grid-template-rows: auto minmax(220px, 1fr) auto;
       gap: 10px;
     }
 
@@ -491,7 +514,7 @@
     .spelling-trace-instruction {
       margin: 0;
       color: #41395d;
-      font-size: 15px;
+      font-size: 17px;
       font-weight: 750;
       text-align: center;
     }
@@ -499,9 +522,10 @@
     #spelling-trace-canvas {
       display: block;
       width: 100%;
-      height: 142px;
-      border: 2px solid #d8d1ec;
-      border-radius: 16px;
+      height: 100%;
+      min-height: 220px;
+      border: 3px solid #d8d1ec;
+      border-radius: 20px;
       background: #fff;
       cursor: crosshair;
       touch-action: none;
@@ -533,9 +557,10 @@
     .spelling-trace-actions .spelling-button { flex: 1; }
 
     #hear-spelling {
-      width: 100%;
+      width: min(360px, 100%);
+      align-self: center;
       min-height: 52px;
-      margin: 0 0 14px;
+      margin: 0;
       font-size: 17px;
     }
 
@@ -553,7 +578,14 @@
     .spelling-clue {
       display: flex;
       justify-content: center;
-      margin: 0 0 14px;
+      margin: 0;
+    }
+
+    .spelling-word-prompt {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
     }
 
     .spelling-reveal {
@@ -611,13 +643,12 @@
 
     @media (max-width: 520px) {
       .spelling-panel {
-        right: max(10px, env(safe-area-inset-right));
-        bottom: max(10px, env(safe-area-inset-bottom));
-        width: min(440px, calc(100vw - 20px));
-        max-height: calc(100vh - 20px);
-        max-height: calc(100dvh - 20px);
-        gap: 10px;
-        padding: 14px;
+        gap: 6px;
+        padding:
+          max(8px, env(safe-area-inset-top))
+          max(8px, env(safe-area-inset-right))
+          max(8px, env(safe-area-inset-bottom))
+          max(8px, env(safe-area-inset-left));
       }
 
       .hud { top: max(22px, env(safe-area-inset-top)); }
@@ -625,7 +656,12 @@
       .backdrop-frame { display: none; }
       .color-bowl { bottom: max(9%, calc(env(safe-area-inset-bottom) + 8px)); }
 
-      .spelling-intro { max-width: 170px; font-size: 13px; }
+      .spelling-intro { max-width: 190px; font-size: 13px; }
+      .spelling-card { gap: 4px; }
+      .spelling-word-prompt { gap: 10px; }
+      .spelling-picture { width: clamp(64px, 11vh, 88px); font-size: clamp(44px, 8vh, 60px); }
+      #spelling-trace-canvas { min-height: 0; }
+      .spelling-trace { grid-template-rows: auto minmax(0, 1fr) auto; }
     }
 
   </style>
@@ -672,12 +708,14 @@
           <div id="spelling-progress-fill"></div>
         </div>
         <p class="spelling-phase" id="spelling-phase" aria-live="polite">Your list</p>
-        <div class="spelling-clue">
-          <div class="spelling-picture" id="spelling-picture" role="img"></div>
+        <div class="spelling-word-prompt">
+          <div class="spelling-clue">
+            <div class="spelling-picture" id="spelling-picture" role="img"></div>
+          </div>
+          <button class="spelling-button" id="hear-spelling" type="button" aria-label="Hear the word">
+            <span aria-hidden="true">🔊</span> Hear word
+          </button>
         </div>
-        <button class="spelling-button" id="hear-spelling" type="button" aria-label="Hear the word">
-          <span aria-hidden="true">🔊</span> Hear word
-        </button>
         <section class="spelling-trace" id="spelling-trace" aria-label="Trace the spelling with your finger">
           <p class="spelling-trace-instruction">Trace over the letters with your finger</p>
           <canvas id="spelling-trace-canvas" aria-label="Drawing area with faint letters to trace"></canvas>
@@ -770,6 +808,13 @@
         ballTray.append(ball);
         balls.set(color.name, ball);
       });
+      const rainbowBall = document.createElement("button");
+      rainbowBall.className = "paint-ball rainbow-ball";
+      rainbowBall.type = "button";
+      rainbowBall.dataset.color = "Rainbow";
+      rainbowBall.setAttribute("aria-label", "Pick up the rainbow ball");
+      ballTray.append(rainbowBall);
+      const rainbowBallColor = { name: "Rainbow" };
 
       let width = 0;
       let height = 0;
@@ -781,6 +826,7 @@
       let currentColor = null;
       let draggingBall = null;
       let finalFade = 0;
+      let rainbowBallThrown = false;
       let lastFrame = 0;
       let animationFrame = 0;
       let voiceUnlocked = false;
@@ -789,6 +835,9 @@
       let isTracing = false;
       let hasTraceMarks = false;
       const pendingMessages = [];
+      const rainbowBallPrompt = "Throw the rainbow ball onto the canvas to print your rainbow.";
+      const rainbowPrintingMessage = "All colors are in! The arches are turning into solid rainbow stripes…";
+      const rainbowCompleteMessage = "Rainbow complete! Tap Start over to play again.";
       const archDrawDuration = 1050;
       const archDrawStagger = 320;
 
@@ -951,7 +1000,6 @@
           ctx.stroke();
           ctx.restore();
         }
-
       }
 
       function updateHud() {
@@ -961,12 +1009,14 @@
         });
 
         let nextMessage;
-        if (paintedColors.size === colors.length) {
+        if (rainbowBallThrown) {
           nextMessage = finalFade < 1
-            ? "All colors are in! The arches are turning into solid rainbow stripes…"
-            : "Rainbow complete! Tap Start over to play again.";
+            ? rainbowPrintingMessage
+            : rainbowCompleteMessage;
         } else if (activeArch) {
           nextMessage = `Painting ${currentColor.name} onto the board…`;
+        } else if (paintedColors.size === colors.length) {
+          nextMessage = rainbowBallPrompt;
         } else {
           nextMessage = "Pick a color ball and throw it onto the canvas!";
         }
@@ -980,11 +1030,28 @@
       function announceMessage(text) {
         if (!voiceUnlocked) return;
         if (!window.gameVoiceData?.[text]) {
+          if (text === rainbowBallPrompt) {
+            stopVoicePrompts();
+            if (!speakBrowserPrompt(text)) {
+              console.error("Browser speech synthesis is unavailable for the rainbow ball prompt.");
+            }
+            return;
+          }
           console.error(`No generated voice audio for game message: ${text}`);
           return;
         }
+        if (text.startsWith("Painting ") || text === rainbowPrintingMessage) {
+          stopVoicePrompts();
+        }
         if (pendingMessages[pendingMessages.length - 1] !== text) pendingMessages.push(text);
         playPendingMessage();
+      }
+
+      function stopVoicePrompts() {
+        pendingMessages.length = 0;
+        if (!statusVoice.paused) statusVoice.pause();
+        statusVoice.currentTime = 0;
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
       }
 
       function playPendingMessage() {
@@ -1000,13 +1067,41 @@
         }
       }
 
-      function unlockPromptVoice() {
+      function unlockPromptVoice(announceCurrent = true) {
         if (voiceUnlocked) return;
         voiceUnlocked = true;
-        if (window.gameVoiceData?.[message.textContent]) {
+        if (announceCurrent && window.gameVoiceData?.[message.textContent]) {
           pendingMessages.push(message.textContent);
         }
         playPendingMessage();
+      }
+
+      function speakBallPickup(color) {
+        if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== "function") {
+          unlockPromptVoice();
+          return;
+        }
+
+        unlockPromptVoice(false);
+        stopVoicePrompts();
+        const prompt = color.name === "Rainbow"
+          ? rainbowBallPrompt
+          : `Pick up the ${color.name.toLowerCase()} ball and drag it to the canvas.`;
+        speakBrowserPrompt(prompt);
+      }
+
+      function speakBrowserPrompt(text) {
+        if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== "function") return false;
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-GB";
+        utterance.rate = 0.82;
+        utterance.pitch = 1;
+        utterance.onerror = (event) => {
+          if (event.error === "canceled" || event.error === "interrupted") return;
+          console.error("The browser speech prompt could not be played.", event.error);
+        };
+        window.speechSynthesis.speak(utterance);
+        return true;
       }
 
       function shuffleSpellingWords(words) {
@@ -1204,20 +1299,52 @@
       function startThrow(color) {
         if (activeArch || !color) return;
         currentColor = color;
+        startArchAnimation(createArchShapes(color.hex));
+      }
+
+      function createArchShapes(color) {
         const maxRadiusX = width * 0.43;
         const maxRadiusY = Math.min(height * 0.6, baseY() - height * 0.25, maxRadiusX * 1.1);
         const ringSpacing = Math.max(maxRadiusX, maxRadiusY) * 0.86 / 6;
         const lineWidth = ringSpacing * 0.82;
-        const arches = Array.from({ length: 7 }, (_, index) => {
+        return Array.from({ length: 7 }, (_, index) => {
           const radiusFraction = 0.14 + ((6 - index) / 6) * 0.86;
           return {
-            color: color.hex,
+            color,
             radiusX: maxRadiusX * radiusFraction,
             radiusY: maxRadiusY * radiusFraction,
             lineWidth,
             ringSpacing
           };
         });
+      }
+
+      function animate(now) {
+        const delta = lastFrame ? now - lastFrame : 16;
+        lastFrame = now;
+        if (activeArch) {
+          activeArch.progress = Math.min(1, (now - activeArch.startedAt) / activeArch.duration);
+          if (activeArch.progress === 1) {
+            completed.push(activeArch);
+            activeArch = null;
+            currentColor = null;
+            updateHud();
+          }
+        } else if (rainbowBallThrown && finalFade < 1) {
+          finalFade = Math.min(1, finalFade + delta / 1800);
+          if (finalFade === 1) updateHud();
+        }
+
+        draw();
+        if (activeArch || (rainbowBallThrown && finalFade < 1)) {
+          animationFrame = requestAnimationFrame(animate);
+        } else {
+          animationFrame = 0;
+          lastFrame = 0;
+        }
+      }
+
+      function startArchAnimation(arches) {
         activeArch = {
           arches,
           archDuration: archDrawDuration,
@@ -1230,44 +1357,31 @@
         if (!animationFrame) animationFrame = requestAnimationFrame(animate);
       }
 
-      function animate(now) {
-        const delta = lastFrame ? now - lastFrame : 16;
-        lastFrame = now;
-        if (activeArch) {
-          activeArch.progress = Math.min(1, (now - activeArch.startedAt) / activeArch.duration);
-          if (activeArch.progress === 1) {
-            completed.push(activeArch);
-            activeArch = null;
-            currentColor = null;
-            if (paintedColors.size === colors.length) {
-              finalFade = 0;
-              const rainbowSplash = completed[completed.length - 1];
-              rainbowSplash.arches.forEach((arch, index) => {
-                arch.rainbowColor = colors[index].hex;
-              });
-            }
-            updateHud();
-          }
-        } else if (paintedColors.size === colors.length && finalFade < 1) {
-          finalFade = Math.min(1, finalFade + delta / 1800);
-          if (finalFade === 1) updateHud();
-        }
-
-        draw();
-        if (activeArch || (paintedColors.size === colors.length && finalFade < 1)) {
-          animationFrame = requestAnimationFrame(animate);
-        } else {
-          animationFrame = 0;
-          lastFrame = 0;
-        }
-      }
-
       function paintWithBall(color, ball) {
-        if (activeArch || paintedColors.has(color.name) || paintedColors.size === colors.length) return;
+        if (activeArch || rainbowBallThrown
+          || paintedColors.has(color.name) || paintedColors.size === colors.length) return;
         unlockPromptVoice();
         paintedColors.add(color.name);
         ball.classList.add("is-used");
         startThrow(color);
+      }
+
+      function startRainbowPrint() {
+        if (rainbowBallThrown || activeArch) return;
+
+        rainbowBallThrown = true;
+        rainbowBall.classList.add("is-used");
+        balls.forEach((ball) => ball.classList.add("is-used"));
+        paintedColors = new Set(colors.map((color) => color.name));
+        currentColor = null;
+        finalFade = 0;
+        completed = [];
+        const arches = createArchShapes("#ffffff");
+        arches.forEach((arch, index) => {
+          arch.color = colors[index].hex;
+          arch.rainbowColor = colors[index].hex;
+        });
+        startArchAnimation(arches);
       }
 
       function finishBallDrag(event, dropped) {
@@ -1289,13 +1403,21 @@
         ball.style.flex = "";
         draggingBall = null;
         if (landedOnCanvas) {
-          paintWithBall(color, ball);
+          if (ball === rainbowBall) {
+            startRainbowPrint();
+          } else {
+            paintWithBall(color, ball);
+          }
         }
       }
 
       function beginBallDrag(event, color, ball) {
-        if (event.button !== 0 || activeArch || paintedColors.has(color.name) || paintedColors.size === colors.length) return;
-        unlockPromptVoice();
+        if (event.button !== 0 || activeArch) return;
+        if (rainbowBallThrown || (ball !== rainbowBall
+          && (paintedColors.has(color.name) || paintedColors.size === colors.length))) {
+          return;
+        }
+        speakBallPickup(color);
         const rect = ball.getBoundingClientRect();
         const placeholder = document.createElement("span");
         placeholder.style.width = `${rect.width}px`;
@@ -1330,6 +1452,14 @@
           paintWithBall(color, ball);
         });
       });
+      rainbowBall.addEventListener("pointerdown", (event) => {
+        beginBallDrag(event, rainbowBallColor, rainbowBall);
+      });
+      rainbowBall.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        startRainbowPrint();
+      });
 
       window.addEventListener("pointermove", (event) => {
         if (!draggingBall || draggingBall.pointerId !== event.pointerId) return;
@@ -1360,6 +1490,9 @@
           draggingBall = null;
         }
         balls.forEach((ball) => ball.classList.remove("is-used"));
+        rainbowBallThrown = false;
+        rainbowBall.hidden = false;
+        rainbowBall.classList.remove("is-used");
         finalFade = 0;
         lastFrame = 0;
         if (animationFrame) cancelAnimationFrame(animationFrame);
